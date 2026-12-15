@@ -1,0 +1,2092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adaptive Running Tracker &amp; Goal Timeline Engine</title>
+  <!-- Tailwind CSS for responsive layout & modern styling (Cloudflare-compatible inline fallback included) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-page: #080c14;
+      --bg-header: rgba(8, 12, 20, 0.92);
+      --bg-card: #0f172a;
+      --bg-card-alt: #131c31;
+      --bg-input: #060a12;
+      --border-main: #1e293b;
+      --border-input: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-1: #2dd4bf;
+      --accent-2: #10b981;
+      --accent-text: #041014;
+      --accent-soft: rgba(45, 212, 191, 0.14);
+      --accent-border: rgba(45, 212, 191, 0.4);
+      --goal-line: #fbbf24;
+      --chart-grid: #1e293b;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-page) !important;
+      color: var(--text-primary) !important;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .mono {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    /* Theme Variable Overrides across Tailwind utility classes */
+    header {
+      background-color: var(--bg-header) !important;
+      border-color: var(--border-main) !important;
+    }
+    .bg-slate-900, .bg-slate-900\/95, .bg-slate-900\/90 {
+      background-color: var(--bg-card) !important;
+    }
+    .bg-gradient-to-br.from-slate-900 {
+      background: linear-gradient(135deg, var(--bg-card), var(--bg-card-alt)) !important;
+    }
+    .bg-slate-950, .bg-slate-950\/90, .bg-slate-950\/80 {
+      background-color: var(--bg-input) !important;
+    }
+    .bg-slate-800 {
+      background-color: var(--bg-card-alt) !important;
+    }
+    .border-slate-800, .border-slate-800\/90, .border-slate-800\/80, .border-slate-800\/60 {
+      border-color: var(--border-main) !important;
+    }
+    .border-slate-700 {
+      border-color: var(--border-input) !important;
+    }
+    .border-teal-500\/30, .border-teal-500\/40, .border-teal-500\/50 {
+      border-color: var(--accent-border) !important;
+    }
+    .text-white {
+      color: var(--text-primary) !important;
+    }
+    .text-slate-200, .text-slate-300 {
+      color: var(--text-secondary) !important;
+    }
+    .text-slate-400, .text-slate-500 {
+      color: var(--text-muted) !important;
+    }
+    .text-teal-300, .text-teal-400 {
+      color: var(--accent-1) !important;
+    }
+    .bg-teal-400 {
+      background-color: var(--accent-1) !important;
+      color: var(--accent-text) !important;
+    }
+    .bg-teal-500\/10, .bg-teal-500\/15 {
+      background-color: var(--accent-soft) !important;
+    }
+    .bg-gradient-to-r.from-teal-400, .bg-gradient-to-r.from-teal-500, .bg-gradient-to-br.from-teal-400 {
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-2)) !important;
+      color: var(--accent-text) !important;
+    }
+    input, select, textarea {
+      background-color: var(--bg-input) !important;
+      color: var(--text-primary) !important;
+      border-color: var(--border-input) !important;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent-1) !important;
+    }
+
+    /* Custom scrollbar for history, themes & weekly plan feeds */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg-input);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border-input);
+      border-radius: 999px;
+    }
+    input[type="range"] {
+      accent-color: var(--accent-1);
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-14 antialiased">
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
+      <div class="flex items-center gap-3.5">
+        <div id="headerBadgeMph" class="mono flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-400 to-emerald-500 text-base font-extrabold text-slate-950 shadow-lg">
+          8.0
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-base font-bold text-white sm:text-lg">Adaptive Running Tracker &amp; Goal Timeline Engine</h1>
+            <span id="syncStatusPill" class="rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+              100% Local-First • Auto-Saved
+            </span>
+          </div>
+          <p class="mt-0.5 text-xs text-slate-400">
+            Target: <span id="headerGoalSummary" class="mono font-semibold text-teal-400">3.00 mi @ 8.0 mph (7:30/mi • 22:30)</span>
+            • Deadline: <span id="headerDeadlineSummary" class="mono font-semibold text-amber-300">12 Weeks</span>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="toggleThemeDrawerBtn" type="button" class="flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-500/15 px-3 py-2 text-xs font-bold text-teal-300 transition hover:brightness-110">
+          <span id="activeThemeDot" class="h-2.5 w-2.5 rounded-full" style="background:#2dd4bf;"></span>
+          <span id="activeThemeLabel">Themes (80)</span>
+        </button>
+        <button id="exportJsonBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
+          Export JSON
+        </button>
+        <button id="importJsonBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
+          Import JSON
+        </button>
+        <button id="resetAllBtn" type="button" class="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-xs font-semibold text-rose-300 transition hover:bg-rose-500/20">
+          Reset Default
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6">
+
+    <!-- 80-THEME STUDIO DRAWER (Hidden by default) -->
+    <section id="themeDrawer" class="hidden rounded-2xl border border-teal-500/40 bg-slate-900 p-5 shadow-2xl">
+      <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+        <div>
+          <h2 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+            <span class="h-2.5 w-2.5 rounded-full bg-teal-400"></span>
+            Theme Studio — 80 Curated Color Themes (56 Dark • 24 Light)
+          </h2>
+          <p class="mt-0.5 text-xs text-slate-400">
+            Click any swatch to restyle the dashboard, inputs, and live trajectory chart instantly.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs">
+            <button type="button" data-theme-filter="all" class="theme-filter-btn rounded-lg bg-teal-400 px-2.5 py-1 font-bold text-slate-950">All (80)</button>
+            <button type="button" data-theme-filter="dark" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Dark (56)</button>
+            <button type="button" data-theme-filter="light" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Light (24)</button>
+          </div>
+          <button id="randomThemeBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 hover:brightness-110">
+            Randomize
+          </button>
+          <button id="closeThemeDrawerBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 hover:brightness-110">
+            Done
+          </button>
+        </div>
+      </div>
+
+      <div id="themeGrid" class="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-8"></div>
+    </section>
+
+    <!-- Backup Modal / Drawer (Hidden by default) -->
+    <section id="backupDrawer" class="hidden rounded-2xl border border-teal-500/40 bg-slate-900/95 p-4 shadow-xl">
+      <div class="mb-2 flex items-center justify-between">
+        <span id="backupTitle" class="text-xs font-bold uppercase tracking-wider text-teal-300">JSON Workout &amp; Plan Backup</span>
+        <button id="closeBackupBtn" type="button" class="rounded-lg bg-slate-800 px-2.5 py-1 text-xs font-semibold text-slate-300 hover:bg-slate-700">Close</button>
+      </div>
+      <textarea id="backupTextarea" rows="3" class="mono w-full rounded-xl border border-slate-700 bg-slate-950 p-3 text-xs text-slate-200 focus:border-teal-400 focus:outline-none" placeholder="Paste backup JSON here..."></textarea>
+      <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <span id="backupStatusMsg" class="text-xs text-slate-400">Copy or download this JSON file to back up or transfer your workouts.</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="downloadJsonFileBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 hover:brightness-110">
+            Download .json File
+          </button>
+          <label class="cursor-pointer rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 hover:brightness-110">
+            Upload .json File
+            <input id="uploadJsonFileInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="applyImportBtn" type="button" class="rounded-xl bg-gradient-to-r from-teal-400 to-emerald-500 px-4 py-1.5 text-xs font-bold text-slate-950 hover:brightness-110">
+            Load Backup Data
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 1. GOAL & TIMELINE CONFIGURATION BAR -->
+    <section class="rounded-2xl border border-teal-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800/80 p-5 shadow-xl">
+      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+        <div>
+          <h2 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+            <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+            Goal Speed, Distance &amp; Target Timeline
+          </h2>
+          <p class="mt-0.5 text-xs text-slate-400">
+            Set your exact goal and target timeline—your weekly workout plan automatically scales to hit your deadline.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <span class="mr-1 text-[11px] font-bold uppercase tracking-wider text-slate-500">Presets:</span>
+          <button type="button" data-mph="8.0" data-dist="3.0" data-weeks="12" class="goal-preset-btn rounded-lg border border-teal-500/50 bg-teal-500/15 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-teal-300 transition hover:border-teal-400">
+            3 Mi @ 8.0 mph (12 Wks)
+          </button>
+          <button type="button" data-mph="10.0" data-dist="1.0" data-weeks="10" class="goal-preset-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition hover:border-teal-400">
+            1 Mi @ 10.0 mph (10 Wks)
+          </button>
+          <button type="button" data-mph="8.5" data-dist="1.5" data-weeks="8" class="goal-preset-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition hover:border-teal-400">
+            1.5 Mi @ 8.5 mph (8 Wks)
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+        <!-- Target MPH -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <label for="goalMphInput" class="font-semibold text-teal-300">Target Speed (MPH)</label>
+            <span class="mono text-[10px] text-slate-500">5.0–13.0</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <input id="goalMphInput" type="number" step="0.1" min="5.0" max="13.0" value="8.0" class="mono w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+            <input id="goalMphSlider" type="range" step="0.1" min="5.0" max="13.0" value="8.0" class="w-full cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- 1-Mile Completion Time -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <span class="font-semibold text-amber-300">1-Mile Pace Target</span>
+            <span class="mono text-[10px] text-slate-500">Min : Sec</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="goalMileMinInput" type="number" min="4" max="15" value="7" aria-label="Minutes" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+            <span class="mono font-bold text-slate-400">:</span>
+            <input id="goalMileSecInput" type="number" min="0" max="59" value="30" aria-label="Seconds" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Goal Distance -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <label for="goalDistInput" class="font-semibold text-indigo-300">Goal Distance (Mi)</label>
+            <div class="flex gap-1">
+              <button type="button" data-dist-quick="1.0" class="quick-dist-btn rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">1m</button>
+              <button type="button" data-dist-quick="1.5" class="quick-dist-btn rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">1.5m</button>
+              <button type="button" data-dist-quick="3.0" class="quick-dist-btn rounded border border-indigo-500/50 bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">3m</button>
+            </div>
+          </div>
+          <input id="goalDistInput" type="number" step="0.1" min="0.25" max="13.1" value="3.0" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+        </div>
+
+        <!-- Specified Timeline (Weeks & Start Date) -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <label for="goalWeeksInput" class="font-semibold text-emerald-300">Target Timeline (Wks)</label>
+            <span id="goalTargetDateBadge" class="mono text-[10px] text-slate-400">By Mar 03</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="goalWeeksInput" type="number" min="4" max="36" value="12" class="mono w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+            <input id="planStartDateInput" type="date" value="2026-12-09" title="Plan Start Date" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-slate-200 focus:border-teal-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Derived Finish Time & Feasibility -->
+        <div class="rounded-xl border border-teal-500/30 bg-slate-950/90 p-3.5">
+          <div class="mb-1 flex items-center justify-between text-xs">
+            <span class="text-slate-400">Goal Finish Time:</span>
+            <span class="mono text-[11px] text-teal-400">VDOT <strong id="goalTargetVdotDisplay">43.1</strong></span>
+          </div>
+          <div class="mt-1 flex items-baseline justify-between">
+            <span id="goalTotalTimeDisplay" class="mono text-2xl font-extrabold text-white">22:30</span>
+            <span id="timelineFeasibilityBadge" class="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">Achievable</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. HERO KPI SUMMARY CARDS -->
+    <section class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Card 1: Current Ability -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span id="kpiDistLabel" class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Current 3.0-Mi Ability</span>
+          <span id="inclineBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-teal-300">0.0% Inc</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-1.5">
+          <span id="kpiCurrentMph" class="mono text-3xl font-extrabold text-white">6.42</span>
+          <span class="text-xs font-bold text-teal-400">mph</span>
+          <span id="kpiCurrentPace" class="mono ml-auto text-xs text-slate-400">(9:21/mi)</span>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-xs text-slate-400">
+          <span>Est: <strong id="kpiCurrentGoalDistTime" class="mono text-slate-200">28:02</strong></span>
+          <span>Gap: <strong id="kpiMphGap" class="mono text-amber-400">-1.58 mph</strong></span>
+        </div>
+      </div>
+
+      <!-- Card 2: Timeline & Readiness -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Expected Timeline</span>
+          <span id="kpiTimeGap" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-amber-300">+5:32 to cut</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <span id="kpiPredictedWeeks" class="mono text-3xl font-extrabold text-teal-400">12 Wks</span>
+          <span id="kpiGoalPct" class="mono text-xs text-slate-400">(80.3% there)</span>
+        </div>
+        <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-slate-800">
+          <div id="kpiGoalBar" class="h-full rounded-full bg-gradient-to-r from-teal-500 to-emerald-400 transition-all duration-300" style="width: 80.3%;"></div>
+        </div>
+      </div>
+
+      <!-- Card 3: VDOT & Recovery Status -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Effective VDOT</span>
+          <span id="kpiReadinessBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-indigo-300">Fresh / Ready</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <span id="kpiVdot" class="mono text-3xl font-extrabold text-white">36.1</span>
+          <span class="mono text-xs text-slate-400">VO2 eq.</span>
+        </div>
+        <div class="mt-2.5 flex items-center justify-between text-xs text-slate-400">
+          <span>1-Mi Max: <strong id="kpiCurrent1Mi" class="mono text-slate-200">8:11</strong></span>
+          <span>Target: <strong id="kpiTargetVdot" class="mono text-teal-400">43.1</strong></span>
+        </div>
+      </div>
+
+      <!-- Card 4: Peer Group Comparison -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900 p-4 shadow-lg">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">23F Peer Group Rank</span>
+          <span id="kpiPeerTierBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-emerald-300">Top Quartile</span>
+        </div>
+        <div class="mt-2.5 flex items-baseline gap-2">
+          <span id="kpiPeerPercentile" class="mono text-3xl font-extrabold text-emerald-400">68th</span>
+          <span class="text-xs text-slate-400">%ile (Women 20–24)</span>
+        </div>
+        <p id="kpiPeerSummary" class="mt-2.5 truncate text-xs text-slate-400">
+          Faster than ~68% of 23-year-old female runners
+        </p>
+      </div>
+    </section>
+
+    <!-- 3. MAIN INTERACTIVE WORKSPACE -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+
+      <!-- LEFT COLUMN (5 cols): WORKOUT LOGGER + SAVED WORKOUT HISTORY -->
+      <div class="space-y-6 lg:col-span-5">
+
+        <!-- Workout Logger / Editor Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+          <div class="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="flex items-center gap-2 text-sm font-bold text-white">
+                <span class="h-2.5 w-2.5 rounded-full bg-teal-400"></span>
+                1. Log or Edit Workout Session
+              </h2>
+              <p class="mt-0.5 text-xs text-slate-400">Record date, time of day, difficulty (RPE), and soreness</p>
+            </div>
+            <span id="loggedCountBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-teal-300">4 Runs</span>
+          </div>
+
+          <!-- Edit Mode Banner -->
+          <div id="editingBanner" class="mb-3 hidden items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200">
+            <span id="editingBannerText">Editing Workout</span>
+            <button id="cancelEditBtn" type="button" class="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-slate-800">Cancel</button>
+          </div>
+
+          <!-- Workout Type Tabs -->
+          <div class="mb-3.5 grid grid-cols-4 gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+            <button type="button" data-log-type="speed" class="log-type-tab rounded-lg bg-teal-400 py-1.5 text-xs font-bold text-slate-950 transition">Speed Reps</button>
+            <button type="button" data-log-type="threshold" class="log-type-tab rounded-lg py-1.5 text-xs font-bold text-slate-400 transition hover:text-white">Threshold</button>
+            <button type="button" data-log-type="base" class="log-type-tab rounded-lg py-1.5 text-xs font-bold text-slate-400 transition hover:text-white">Base Run</button>
+            <button type="button" data-log-type="elliptical" class="log-type-tab rounded-lg py-1.5 text-xs font-bold text-slate-400 transition hover:text-white">Elliptical</button>
+          </div>
+
+          <!-- Date, Time of Day, Incline -->
+          <div class="mb-3 grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="logDateInput" class="mb-1 block text-[11px] font-medium text-slate-400">Run Date</label>
+              <input id="logDateInput" type="date" value="2026-12-14" class="mono w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none" />
+            </div>
+            <div>
+              <label for="logTimeOfDayInput" class="mb-1 block text-[11px] font-medium text-slate-400">Time of Day</label>
+              <select id="logTimeOfDayInput" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none">
+                <option value="Morning (AM)">Morning (AM)</option>
+                <option value="Midday / Lunch">Midday / Lunch</option>
+                <option value="Afternoon">Afternoon</option>
+                <option value="Evening (PM)" selected>Evening (PM)</option>
+                <option value="Late Night">Late Night</option>
+              </select>
+            </div>
+            <div>
+              <label for="logInclineInput" class="mb-1 block text-[11px] font-medium text-slate-400">Incline (%)</label>
+              <input id="logInclineInput" type="number" step="0.5" min="0" max="15" value="0.0" class="mono w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-bold text-white focus:border-teal-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Difficulty (RPE 1-10) & Soreness (1-10) + Avg HR -->
+          <div class="mb-3.5 grid grid-cols-3 gap-2.5 rounded-xl border border-slate-800 bg-slate-950/80 p-3">
+            <div>
+              <div class="mb-1 flex items-center justify-between text-[11px]">
+                <label for="logRpeInput" class="font-semibold text-amber-300">Difficulty (RPE)</label>
+                <span id="logRpeValLabel" class="mono font-bold text-white">7/10</span>
+              </div>
+              <input id="logRpeInput" type="range" min="1" max="10" step="1" value="7" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <div class="mb-1 flex items-center justify-between text-[11px]">
+                <label for="logSorenessInput" class="font-semibold text-rose-300">Soreness</label>
+                <span id="logSorenessValLabel" class="mono font-bold text-white">3/10</span>
+              </div>
+              <input id="logSorenessInput" type="range" min="1" max="10" step="1" value="3" class="w-full cursor-pointer" />
+            </div>
+            <div>
+              <label for="logHrInput" class="mb-1 block text-[11px] font-medium text-slate-400">Avg HR (opt)</label>
+              <input id="logHrInput" type="number" min="85" max="215" placeholder="162" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-bold text-white focus:border-teal-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Soreness Location & Notes -->
+          <div class="mb-3.5 grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="logSorenessAreaInput" class="mb-1 block text-[11px] font-medium text-slate-400">Soreness Area</label>
+              <select id="logSorenessAreaInput" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2 py-1.5 text-xs font-semibold text-slate-200 focus:border-teal-400 focus:outline-none">
+                <option value="None / Fresh">None / Fresh</option>
+                <option value="Calves / Achilles">Calves / Achilles</option>
+                <option value="Lower Back / Glute">Lower Back / Glute</option>
+                <option value="Quads / Hamstrings">Quads / Hamstrings</option>
+                <option value="Shins / Knees">Shins / Knees</option>
+                <option value="General Fatigue">General Fatigue</option>
+              </select>
+            </div>
+            <div>
+              <label for="logNotesInput" class="mb-1 block text-[11px] font-medium text-slate-400">Session Notes</label>
+              <input id="logNotesInput" type="text" placeholder="e.g., Felt strong, cadence 176" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Panel A: Speed Intervals -->
+          <div id="logPanelSpeed">
+            <div class="mb-1.5 flex items-center justify-between text-xs text-slate-400">
+              <span>Intervals (MPH &amp; Seconds):</span>
+              <span id="intervalSummaryBadge" class="mono font-bold text-teal-300">0.65 mi • 9.15 mph</span>
+            </div>
+            <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-1.5">
+              <table class="w-full text-left text-xs">
+                <thead>
+                  <tr class="border-b border-slate-800 text-[10px] uppercase text-slate-400">
+                    <th class="py-1.5">Rep</th>
+                    <th class="py-1.5">MPH</th>
+                    <th class="py-1.5">Sec</th>
+                    <th class="py-1.5 text-right">Dist / Pace</th>
+                  </tr>
+                </thead>
+                <tbody id="repsTableBody"></tbody>
+              </table>
+            </div>
+            <div class="mt-2 flex items-center justify-between text-xs text-slate-400">
+              <span>Active: <strong id="totalIntervalTime" class="mono text-slate-200">4m 15s</strong></span>
+              <div class="flex gap-1.5">
+                <button id="removeRepBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-700">- Rep</button>
+                <button id="addRepBtn" type="button" class="rounded-lg border border-slate-700 bg-slate-800 px-2 py-1 text-[11px] font-semibold text-slate-200 hover:bg-slate-700">+ Rep</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel B: Threshold -->
+          <div id="logPanelThreshold" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <p class="mb-2 text-xs font-semibold text-indigo-300">Lactate Threshold Cruise Intervals</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="threshRepsInput" class="mb-1 block text-[10px] text-slate-400">Intervals</label>
+                <input id="threshRepsInput" type="number" min="1" max="10" value="3" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+              <div>
+                <label for="threshMinInput" class="mb-1 block text-[10px] text-slate-400">Min / Rep</label>
+                <input id="threshMinInput" type="number" step="0.25" min="1" max="20" value="3" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+              <div>
+                <label for="threshSpeedInput" class="mb-1 block text-[10px] text-slate-400">Speed (mph)</label>
+                <input id="threshSpeedInput" type="number" step="0.1" min="5.0" max="13.0" value="7.4" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel C: Base Run -->
+          <div id="logPanelBase" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <div class="mb-2 flex items-center justify-between">
+              <span class="text-xs font-semibold text-emerald-300">Continuous Run / Time Trial</span>
+              <label class="flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
+                <input id="baseMaxEffortCheck" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-teal-400" />
+                Max / Hard Effort
+              </label>
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="baseDistInput" class="mb-1 block text-[10px] text-slate-400">Distance (mi)</label>
+                <input id="baseDistInput" type="number" step="0.01" min="0.25" max="15.0" value="2.50" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+              <div>
+                <label for="baseMinInput" class="mb-1 block text-[10px] text-slate-400">Minutes</label>
+                <input id="baseMinInput" type="number" min="1" max="150" value="25" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+              <div>
+                <label for="baseSecInput" class="mb-1 block text-[10px] text-slate-400">Seconds</label>
+                <input id="baseSecInput" type="number" min="0" max="59" value="0" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel D: Elliptical -->
+          <div id="logPanelElliptical" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
+            <p class="mb-2 text-xs font-semibold text-amber-300">Elliptical Aerobic Flush (Low-Impact Recovery)</p>
+            <div class="grid grid-cols-3 gap-2">
+              <div>
+                <label for="ellipMinInput" class="mb-1 block text-[10px] text-slate-400">Minutes</label>
+                <input id="ellipMinInput" type="number" min="10" max="90" value="35" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+              <div>
+                <label for="ellipSpmInput" class="mb-1 block text-[10px] text-slate-400">Cadence (SPM)</label>
+                <input id="ellipSpmInput" type="number" min="90" max="200" value="140" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+              <div>
+                <label for="ellipResInput" class="mb-1 block text-[10px] text-slate-400">Resistance</label>
+                <input id="ellipResInput" type="number" min="1" max="20" value="8" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-4 flex items-center justify-between border-t border-slate-800 pt-3">
+            <span id="saveStatusText" class="text-xs font-medium text-emerald-400">Saved locally in browser</span>
+            <button id="saveWorkoutBtn" type="button" class="rounded-xl bg-gradient-to-r from-teal-400 to-emerald-500 px-4 py-2 text-xs font-extrabold text-slate-950 shadow-lg shadow-teal-500/20 transition hover:brightness-110">
+              + Save Workout
+            </button>
+          </div>
+        </div>
+
+        <!-- Saved Workout History Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+          <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="flex items-center gap-2 text-sm font-bold text-white">
+                <span class="h-2.5 w-2.5 rounded-full bg-indigo-400"></span>
+                2. Logged Workout History
+              </h2>
+              <p class="mt-0.5 text-xs text-slate-400">Click Edit to modify any run's date, time, difficulty, or soreness</p>
+            </div>
+            <span id="avgSorenessBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-rose-300">Soreness: 4.3/10</span>
+          </div>
+
+          <div id="workoutHistoryList" class="max-h-96 space-y-2.5 overflow-y-auto pr-1"></div>
+
+          <!-- Engine VDOT Breakdown Footer -->
+          <div class="mt-3.5 grid grid-cols-3 gap-2 rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs">
+            <div>
+              <span class="block text-[10px] uppercase text-slate-400">Speed VDOT</span>
+              <strong id="telemetrySpeedVdot" class="mono text-sm text-teal-300">41.8</strong>
+            </div>
+            <div>
+              <span class="block text-[10px] uppercase text-slate-400">Threshold VDOT</span>
+              <strong id="telemetryThreshVdot" class="mono text-sm text-indigo-300">38.3</strong>
+            </div>
+            <div>
+              <span class="block text-[10px] uppercase text-slate-400">Endurance VDOT</span>
+              <strong id="telemetryBaseVdot" class="mono text-sm text-emerald-300">33.1</strong>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN (7 cols): TRAJECTORY + PEER COMPARISON + ADAPTIVE WEEKLY PLAN -->
+      <div class="space-y-6 lg:col-span-7">
+
+        <!-- Trajectory Chart & Peer Comparison Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 id="chartTitle" class="text-sm font-bold text-white sm:text-base">
+                Adaptive Progression Trajectory vs. 8.0 MPH Goal
+              </h2>
+              <p class="text-xs text-slate-400">
+                Recalculates weekly required pace from your logged runs, RPE difficulty, and soreness
+              </p>
+            </div>
+            <div class="flex items-center gap-3 text-xs">
+              <span class="font-medium text-teal-300">● Projected MPH</span>
+              <span class="font-medium text-amber-300">— <span id="chartTargetLegend">8.0 MPH Goal</span></span>
+            </div>
+          </div>
+
+          <div class="relative h-64 w-full">
+            <canvas id="progressionChart" class="block h-full w-full"></canvas>
+          </div>
+
+          <!-- 23-Year-Old Female Peer Group Comparison Grid -->
+          <div class="mt-4 border-t border-slate-800 pt-4">
+            <div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300">
+                23-Year-Old Female Peer Group Benchmarks (3.0 Miles &amp; 1.0 Mile)
+              </span>
+              <span id="peerStandingTag" class="mono rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300">
+                Current: 68th Percentile
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
+                <span class="block text-[10px] uppercase text-slate-400">50th %ile (Avg 23F)</span>
+                <strong class="mono text-xs text-slate-200">5.75 mph (31:18)</strong>
+                <span class="mono block text-[10px] text-slate-500">1-Mi: 10:26</span>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
+                <span class="block text-[10px] uppercase text-slate-400">75th %ile (Fit 23F)</span>
+                <strong class="mono text-xs text-indigo-300">6.79 mph (26:30)</strong>
+                <span class="mono block text-[10px] text-slate-500">1-Mi: 8:50</span>
+              </div>
+              <div class="rounded-xl border border-slate-800 bg-slate-950 p-2.5">
+                <span class="block text-[10px] uppercase text-slate-400">85th %ile (Competitive)</span>
+                <strong class="mono text-xs text-teal-300">7.35 mph (24:30)</strong>
+                <span class="mono block text-[10px] text-slate-500">1-Mi: 8:10</span>
+              </div>
+              <div class="rounded-xl border border-teal-500/40 bg-slate-950 p-2.5">
+                <span id="peerGoalTitle" class="block text-[10px] uppercase text-teal-400">Your Target Goal</span>
+                <strong id="peerGoalRef" class="mono text-xs text-emerald-300">8.00 mph (22:30)</strong>
+                <span id="peerGoalPctLabel" class="mono block text-[10px] text-emerald-400">95th %ile Rank</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Adaptive Week-by-Week Training Plan Generator -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div>
+              <h2 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+                <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+                Adaptive Week-by-Week Plan to Hit Your Goal on Time
+              </h2>
+              <p id="adaptivePlanSubtitle" class="mt-0.5 text-xs text-slate-400">
+                Auto-calibrated to close your VDOT gap over 12 weeks • Adjusts automatically when soreness ≥ 6/10
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label for="legDaysSelect" class="text-[11px] font-medium text-slate-400">Leg Days/Wk:</label>
+              <select id="legDaysSelect" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none">
+                <option value="0">0 Days</option>
+                <option value="1">1 Day</option>
+                <option value="2" selected>2 Days</option>
+                <option value="3">3 Days</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Soreness / Recovery Alert Banner (Dynamic) -->
+          <div id="recoveryAlertBox" class="mb-3.5 hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200"></div>
+
+          <!-- Week Filter Pills -->
+          <div id="weekFilterBar" class="mb-3.5 flex flex-wrap gap-1.5"></div>
+
+          <!-- Weekly Plan Cards Container -->
+          <div id="weeklyPlanContainer" class="max-h-[640px] space-y-3.5 overflow-y-auto pr-1"></div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      var STORAGE_KEY = 'github_adaptive_running_tracker_v2';
+
+      // 80 Curated Themes (56 Dark Themes + 24 Light Themes)
+      var DARK_BASES = [
+        { name: 'Midnight', page: '#080c14', header: 'rgba(8,12,20,0.92)', card: '#0f172a', alt: '#131c31', input: '#060a12', border: '#1e293b', bInput: '#334155', text: '#f8fafc', sec: '#cbd5e1', muted: '#94a3b8', grid: '#1e293b' },
+        { name: 'Obsidian', page: '#09090b', header: 'rgba(9,9,11,0.92)', card: '#18181b', alt: '#202024', input: '#0c0c0e', border: '#27272a', bInput: '#3f3f46', text: '#fafafa', sec: '#d4d4d8', muted: '#a1a1aa', grid: '#27272a' },
+        { name: 'Abyss', page: '#030712', header: 'rgba(3,7,18,0.92)', card: '#111827', alt: '#161f33', input: '#050a15', border: '#1f2937', bInput: '#374151', text: '#f9fafb', sec: '#d1d5db', muted: '#9ca3af', grid: '#1f2937' },
+        { name: 'Carbon', page: '#0c0a09', header: 'rgba(12,10,9,0.92)', card: '#1c1917', alt: '#24201e', input: '#0e0c0b', border: '#292524', bInput: '#44403c', text: '#fafaf9', sec: '#d6d3d1', muted: '#a8a29e', grid: '#292524' },
+        { name: 'Deep Space', page: '#090717', header: 'rgba(9,7,23,0.92)', card: '#13102b', alt: '#191538', input: '#070512', border: '#26214d', bInput: '#3a3270', text: '#f5f3ff', sec: '#ddd6fe', muted: '#a78bfa', grid: '#26214d' },
+        { name: 'Pine Night', page: '#05120c', header: 'rgba(5,18,12,0.92)', card: '#0b2117', alt: '#0f2b1e', input: '#040d09', border: '#163b2a', bInput: '#235940', text: '#ecfdf5', sec: '#a7f3d0', muted: '#6ee7b7', grid: '#163b2a' },
+        { name: 'Velvet Plum', page: '#120714', header: 'rgba(18,7,20,0.92)', card: '#210f24', alt: '#2b1430', input: '#0d050f', border: '#3d1c42', bInput: '#592961', text: '#fdf4ff', sec: '#f5d0fe', muted: '#d946ef', grid: '#3d1c42' },
+        { name: 'Espresso', page: '#140c08', header: 'rgba(20,12,8,0.92)', card: '#241610', alt: '#2e1d15', input: '#0f0906', border: '#42291e', bInput: '#613c2c', text: '#fff7ed', sec: '#fed7aa', muted: '#fdba74', grid: '#42291e' },
+        { name: 'Nordic Night', page: '#0b1016', header: 'rgba(11,16,22,0.92)', card: '#141d26', alt: '#1a2530', input: '#080c12', border: '#243342', bInput: '#34495e', text: '#f0f9ff', sec: '#bae6fd', muted: '#7dd3fc', grid: '#243342' },
+        { name: 'Crimson Dark', page: '#14070a', header: 'rgba(20,7,10,0.92)', card: '#240e14', alt: '#2e121a', input: '#0f0507', border: '#421a24', bInput: '#632736', text: '#fff1f2', sec: '#fecdd3', muted: '#fda4af', grid: '#421a24' },
+        { name: 'Cobalt Dusk', page: '#060c1f', header: 'rgba(6,12,31,0.92)', card: '#0d1738', alt: '#121f4a', input: '#040814', border: '#1c2e6b', bInput: '#2a459c', text: '#eff6ff', sec: '#bfdbfe', muted: '#93c5fd', grid: '#1c2e6b' },
+        { name: 'Graphite', page: '#101214', header: 'rgba(16,18,20,0.92)', card: '#1a1d21', alt: '#22262b', input: '#0b0c0e', border: '#2e333a', bInput: '#454c57', text: '#f8fafc', sec: '#cbd5e1', muted: '#94a3b8', grid: '#2e333a' },
+        { name: 'Eclipse', page: '#0a0812', header: 'rgba(10,8,18,0.92)', card: '#161226', alt: '#1e1833', input: '#07050d', border: '#2c244a', bInput: '#433770', text: '#faf5ff', sec: '#e9d5ff', muted: '#c084fc', grid: '#2c244a' },
+        { name: 'Teal Abyss', page: '#041214', header: 'rgba(4,18,20,0.92)', card: '#0a2124', alt: '#0f2c30', input: '#030d0f', border: '#163d42', bInput: '#225b63', text: '#f0fdfa', sec: '#99f6e4', muted: '#5eead4', grid: '#163d42' }
+      ];
+
+      var LIGHT_BASES = [
+        { name: 'Cloud', page: '#f1f5f9', header: 'rgba(241,245,249,0.92)', card: '#ffffff', alt: '#f8fafc', input: '#f8fafc', border: '#cbd5e1', bInput: '#94a3b8', text: '#0f172a', sec: '#334155', muted: '#64748b', grid: '#e2e8f0' },
+        { name: 'Ivory', page: '#fafaf9', header: 'rgba(250,250,249,0.92)', card: '#ffffff', alt: '#f5f5f4', input: '#f5f5f4', border: '#d6d3d1', bInput: '#a8a29e', text: '#1c1917', sec: '#44403c', muted: '#78716c', grid: '#e7e5e4' },
+        { name: 'Glacier', page: '#f0f9ff', header: 'rgba(240,249,255,0.92)', card: '#ffffff', alt: '#e0f2fe', input: '#f8fafc', border: '#bae6fd', bInput: '#7dd3fc', text: '#0c4a6e', sec: '#0369a1', muted: '#0284c7', grid: '#e0f2fe' },
+        { name: 'Mint Mist', page: '#ecfdf5', header: 'rgba(236,253,245,0.92)', card: '#ffffff', alt: '#d1fae5', input: '#f8fafc', border: '#a7f3d0', bInput: '#6ee7b7', text: '#064e3b', sec: '#047857', muted: '#059669', grid: '#d1fae5' },
+        { name: 'Blossom', page: '#fff1f2', header: 'rgba(255,241,242,0.92)', card: '#ffffff', alt: '#ffe4e6', input: '#fff5f6', border: '#fecdd3', bInput: '#fda4af', text: '#881337', sec: '#be123c', muted: '#e11d48', grid: '#ffe4e6' },
+        { name: 'Lavender', page: '#f5f3ff', header: 'rgba(245,243,255,0.92)', card: '#ffffff', alt: '#ede9fe', input: '#faf8ff', border: '#ddd6fe', bInput: '#c4b5fd', text: '#4c1d95', sec: '#6d28d9', muted: '#7c3aed', grid: '#ede9fe' }
+      ];
+
+      var ACCENTS = [
+        { name: 'Teal', a1: '#2dd4bf', a2: '#10b981', a1Light: '#0d9488', a2Light: '#059669', goal: '#fbbf24', goalLight: '#d97706' },
+        { name: 'Cobalt', a1: '#38bdf8', a2: '#3b82f6', a1Light: '#0284c7', a2Light: '#2563eb', goal: '#f59e0b', goalLight: '#d97706' },
+        { name: 'Violet', a1: '#a78bfa', a2: '#8b5cf6', a1Light: '#7c3aed', a2Light: '#6d28d9', goal: '#fbbf24', goalLight: '#d97706' },
+        { name: 'Rose', a1: '#fb7185', a2: '#f43f5e', a1Light: '#e11d48', a2Light: '#be123c', goal: '#38bdf8', goalLight: '#0284c7' }
+      ];
+
+      var THEMES = [];
+      (function buildThemes() {
+        var idx = 1;
+        for (var d = 0; d < DARK_BASES.length; d++) {
+          for (var a = 0; a < ACCENTS.length; a++) {
+            var db = DARK_BASES[d];
+            var ac = ACCENTS[a];
+            THEMES.push({
+              id: 'dark-' + idx,
+              mode: 'dark',
+              name: db.name + ' ' + ac.name,
+              page: db.page,
+              header: db.header,
+              card: db.card,
+              alt: db.alt,
+              input: db.input,
+              border: db.border,
+              bInput: db.bInput,
+              text: db.text,
+              sec: db.sec,
+              muted: db.muted,
+              grid: db.grid,
+              a1: ac.a1,
+              a2: ac.a2,
+              aText: '#041014',
+              goal: ac.goal
+            });
+            idx++;
+          }
+        }
+        var lIdx = 1;
+        for (var l = 0; l < LIGHT_BASES.length; l++) {
+          for (var la = 0; la < ACCENTS.length; la++) {
+            var lb = LIGHT_BASES[l];
+            var lac = ACCENTS[la];
+            THEMES.push({
+              id: 'light-' + lIdx,
+              mode: 'light',
+              name: lb.name + ' ' + lac.name,
+              page: lb.page,
+              header: lb.header,
+              card: lb.card,
+              alt: lb.alt,
+              input: lb.input,
+              border: lb.border,
+              bInput: lb.bInput,
+              text: lb.text,
+              sec: lb.sec,
+              muted: lb.muted,
+              grid: lb.grid,
+              a1: lac.a1Light,
+              a2: lac.a2Light,
+              aText: '#ffffff',
+              goal: lac.goalLight
+            });
+            lIdx++;
+          }
+        }
+      })();
+
+      var DEFAULT_STATE = {
+        themeId: 'dark-1',
+        themeFilter: 'all',
+        activeLogTab: 'speed',
+        editingWorkoutId: null,
+        goalMph: 8.0,
+        goalDist: 3.0,
+        goalWeeks: 12,
+        planStartDate: '2026-12-09',
+        legDays: 2,
+        weekFilter: 'all',
+        draftReps: [
+          { mph: 9.2, sec: 45 },
+          { mph: 9.2, sec: 45 },
+          { mph: 9.2, sec: 45 },
+          { mph: 9.0, sec: 45 },
+          { mph: 9.0, sec: 45 },
+          { mph: 9.0, sec: 45 }
+        ],
+        workouts: [
+          {
+            id: 'w1-d3',
+            date: '2026-12-11',
+            timeOfDay: 'Evening (PM)',
+            type: 'base',
+            title: 'Week 1, Day 3 — Aerobic Base Run',
+            incline: 0.0,
+            avgHr: null,
+            rpe: 8,
+            soreness: 6,
+            sorenessArea: 'Lower Back / Glute',
+            notes: '25 mins at 5.6 mph, felt hard; lower back/glute ache',
+            dist: 2.33,
+            totalSec: 1500,
+            isMaxEffort: true,
+            summary: '2.33 mi in 25:00 (5.60 mph • 10:43/mi)'
+          },
+          {
+            id: 'w1-d2',
+            date: '2026-12-11',
+            timeOfDay: 'Afternoon',
+            type: 'threshold',
+            title: 'Week 1, Day 2 — Lactate Threshold Cruise',
+            incline: 0.0,
+            avgHr: null,
+            rpe: 8,
+            soreness: 4,
+            sorenessArea: 'Calves / Achilles',
+            notes: 'Rep 1: 7.5 (2m), Rep 2: 7.5 (2m), Rep 3: 7.3 (1:30)',
+            reps: 3,
+            minPerRep: 1.833,
+            speedMph: 7.45,
+            summary: '7.5×2:00, 7.5×2:00, 7.3×1:30 (0.68 mi • 7.45 mph avg)'
+          },
+          {
+            id: 'w1-d1',
+            date: '2026-12-09',
+            timeOfDay: 'Evening (PM)',
+            type: 'speed',
+            title: 'Week 1, Day 1 — Speed & VO2 Max Intervals',
+            incline: 0.0,
+            avgHr: null,
+            rpe: 8,
+            soreness: 3,
+            sorenessArea: 'Calves / Achilles',
+            notes: '90s rest between reps; strong turnover at 0% incline',
+            reps: [
+              { mph: 9.3, sec: 70 },
+              { mph: 9.2, sec: 50 },
+              { mph: 9.2, sec: 30 },
+              { mph: 9.0, sec: 40 },
+              { mph: 9.0, sec: 35 },
+              { mph: 9.0, sec: 30 }
+            ],
+            summary: '6 reps (70s, 50s, 30s, 40s, 35s, 30s) • 0.65 mi @ 9.15 mph avg'
+          },
+          {
+            id: 'prev-12min',
+            date: '2026-12-06',
+            timeOfDay: 'Afternoon',
+            type: 'base',
+            title: 'Baseline Treadmill Aerobic Run',
+            incline: 0.0,
+            avgHr: null,
+            rpe: 6,
+            soreness: 2,
+            sorenessArea: 'None / Fresh',
+            notes: 'Steady 12-minute aerobic benchmark run',
+            dist: 1.2,
+            totalSec: 720,
+            isMaxEffort: false,
+            summary: '1.20 mi in 12:00 (6.00 mph • 10:00/mi)'
+          }
+        ]
+      };
+
+      function cloneDefaultState() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefaultState();
+          var parsed = JSON.parse(raw);
+          var base = cloneDefaultState();
+          for (var k in parsed) {
+            if (Object.prototype.hasOwnProperty.call(parsed, k)) {
+              base[k] = parsed[k];
+            }
+          }
+          base.editingWorkoutId = null;
+          return base;
+        } catch (e) {
+          return cloneDefaultState();
+        }
+      }
+
+      function saveState(st) {
+        try {
+          var copy = JSON.parse(JSON.stringify(st));
+          copy.editingWorkoutId = null;
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
+          var now = new Date();
+          var hh = now.getHours();
+          var mm = (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+          var ampm = hh >= 12 ? 'PM' : 'AM';
+          hh = hh % 12 || 12;
+          var timeStamp = hh + ':' + mm + ' ' + ampm;
+          var el = byId('saveStatusText');
+          if (el) el.textContent = 'Auto-saved at ' + timeStamp;
+          var pill = byId('syncStatusPill');
+          if (pill) pill.textContent = '100% Local-First • Saved ' + timeStamp;
+        } catch (e) {
+          // Ignore storage restrictions
+        }
+      }
+
+      var state = loadState();
+
+      function byId(id) {
+        return document.getElementById(id);
+      }
+
+      function getActiveTheme() {
+        for (var i = 0; i < THEMES.length; i++) {
+          if (THEMES[i].id === state.themeId) return THEMES[i];
+        }
+        return THEMES[0];
+      }
+
+      function applyTheme(themeId) {
+        state.themeId = themeId;
+        var t = getActiveTheme();
+        var root = document.documentElement;
+        root.style.setProperty('--bg-page', t.page);
+        root.style.setProperty('--bg-header', t.header);
+        root.style.setProperty('--bg-card', t.card);
+        root.style.setProperty('--bg-card-alt', t.alt);
+        root.style.setProperty('--bg-input', t.input);
+        root.style.setProperty('--border-main', t.border);
+        root.style.setProperty('--border-input', t.bInput);
+        root.style.setProperty('--text-primary', t.text);
+        root.style.setProperty('--text-secondary', t.sec);
+        root.style.setProperty('--text-muted', t.muted);
+        root.style.setProperty('--accent-1', t.a1);
+        root.style.setProperty('--accent-2', t.a2);
+        root.style.setProperty('--accent-text', t.aText);
+        root.style.setProperty('--goal-line', t.goal);
+        root.style.setProperty('--chart-grid', t.grid);
+
+        byId('activeThemeDot').style.backgroundColor = t.a1;
+        byId('activeThemeLabel').textContent = t.name + ' (80)';
+        renderThemeGrid();
+      }
+
+      function renderThemeGrid() {
+        var grid = byId('themeGrid');
+        if (!grid) return;
+        var filter = state.themeFilter || 'all';
+        var html = '';
+
+        for (var i = 0; i < THEMES.length; i++) {
+          var th = THEMES[i];
+          if (filter !== 'all' && th.mode !== filter) continue;
+          var active = th.id === state.themeId;
+          html += '<button type="button" data-select-theme="' + th.id + '" style="background:' + th.card + ';border:2px solid ' + (active ? th.a1 : th.border) + ';color:' + th.text + ';" class="flex items-center justify-between rounded-xl px-2.5 py-2 text-left text-[11px] font-semibold transition hover:scale-[1.02]">' +
+            '<span class="truncate pr-1.5">' + th.name + '</span>' +
+            '<span class="flex shrink-0 items-center gap-1">' +
+              '<span style="background:' + th.a1 + ';" class="h-3 w-3 rounded-full"></span>' +
+              '<span style="background:' + th.goal + ';" class="h-2.5 w-2.5 rounded-full"></span>' +
+            '</span>' +
+          '</button>';
+        }
+        grid.innerHTML = html;
+
+        var fBtns = document.querySelectorAll('.theme-filter-btn');
+        for (var j = 0; j < fBtns.length; j++) {
+          if (fBtns[j].getAttribute('data-theme-filter') === filter) {
+            fBtns[j].classList.add('bg-teal-400', 'text-slate-950');
+            fBtns[j].classList.remove('text-slate-400');
+          } else {
+            fBtns[j].classList.remove('bg-teal-400', 'text-slate-950');
+            fBtns[j].classList.add('text-slate-400');
+          }
+        }
+      }
+
+      function formatTime(totalSeconds) {
+        var s = Math.max(0, Math.round(totalSeconds));
+        var mins = Math.floor(s / 60);
+        var secs = s % 60;
+        return mins + ':' + (secs < 10 ? '0' : '') + secs;
+      }
+
+      function mphToPaceStr(mph) {
+        if (!mph || mph <= 0) return '--:--';
+        return formatTime(3600 / mph);
+      }
+
+      function addDaysStr(isoDate, daysToAdd) {
+        var parts = (isoDate || '2026-12-09').split('-');
+        var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        dt.setDate(dt.getDate() + daysToAdd);
+        var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return months[dt.getMonth()] + ' ' + (dt.getDate() < 10 ? '0' : '') + dt.getDate();
+      }
+
+      function calculateVDOT(distanceMeters, timeMinutes) {
+        if (distanceMeters <= 0 || timeMinutes <= 0) return 30;
+        var v = distanceMeters / timeMinutes;
+        var vo2 = -4.60 + 0.182258 * v + 0.000104 * v * v;
+        var pctMax = 0.8 + 0.1894393 * Math.exp(-0.012778 * timeMinutes) + 0.2989558 * Math.exp(-0.1932605 * timeMinutes);
+        return Math.max(20, Math.min(85, vo2 / Math.max(0.55, pctMax)));
+      }
+
+      function mphFromVDOT(vdot, distanceMiles) {
+        var distMeters = distanceMiles * 1609.344;
+        var low = 4.0;
+        var high = 15.0;
+        for (var i = 0; i < 36; i++) {
+          var mid = (low + high) / 2;
+          var mins = (distanceMiles / mid) * 60;
+          var est = calculateVDOT(distMeters, mins);
+          if (est < vdot) low = mid;
+          else high = mid;
+        }
+        return (low + high) / 2;
+      }
+
+      function getPeerComparison(threeMiSec) {
+        var points = [
+          { sec: 2400, pct: 25, label: 'Recreational Base' },
+          { sec: 2040, pct: 45, label: 'Active General Fitness' },
+          { sec: 1878, pct: 55, label: 'Above Average (23F)' },
+          { sec: 1710, pct: 68, label: 'Strong Club Fitness' },
+          { sec: 1590, pct: 75, label: 'Fit / Top Quartile (23F)' },
+          { sec: 1470, pct: 85, label: 'Competitive Fitness' },
+          { sec: 1350, pct: 92, label: 'Top 8% Female Runner' },
+          { sec: 1230, pct: 96, label: 'Collegiate / Elite Club' }
+        ];
+        var pct = 98;
+        var label = 'Elite 23F Athlete';
+        if (threeMiSec >= points[0].sec) {
+          pct = Math.max(10, Math.round(25 - ((threeMiSec - points[0].sec) / 60) * 2));
+          label = 'Developing Base';
+        } else {
+          for (var i = 0; i < points.length - 1; i++) {
+            if (threeMiSec <= points[i].sec && threeMiSec >= points[i + 1].sec) {
+              var ratio = (points[i].sec - threeMiSec) / (points[i].sec - points[i + 1].sec);
+              pct = Math.round(points[i].pct + ratio * (points[i + 1].pct - points[i].pct));
+              label = ratio > 0.5 ? points[i + 1].label : points[i].label;
+              break;
+            }
+          }
+        }
+        return { percentile: pct, label: label };
+      }
+
+      function syncGoalControls(source) {
+        var mphInput = byId('goalMphInput');
+        var mphSlider = byId('goalMphSlider');
+        var minInput = byId('goalMileMinInput');
+        var secInput = byId('goalMileSecInput');
+        var distInput = byId('goalDistInput');
+        var weeksInput = byId('goalWeeksInput');
+        var startInput = byId('planStartDateInput');
+
+        if (source === 'mphInput') {
+          var v1 = parseFloat(mphInput.value);
+          if (!isNaN(v1)) state.goalMph = Math.min(13.0, Math.max(5.0, v1));
+        } else if (source === 'mphSlider') {
+          state.goalMph = parseFloat(mphSlider.value) || 8.0;
+        } else if (source === 'mileTime') {
+          var mins = Math.max(4, Math.min(15, parseInt(minInput.value, 10) || 7));
+          var secs = Math.max(0, Math.min(59, parseInt(secInput.value, 10) || 0));
+          var totalSec = mins * 60 + secs;
+          state.goalMph = Math.min(13.0, Math.max(5.0, Math.round((3600 / totalSec) * 100) / 100));
+        } else if (source === 'distInput') {
+          var d1 = parseFloat(distInput.value);
+          if (!isNaN(d1)) state.goalDist = Math.min(13.1, Math.max(0.25, d1));
+        } else if (source === 'weeksInput') {
+          var w1 = parseInt(weeksInput.value, 10);
+          if (!isNaN(w1)) state.goalWeeks = Math.min(36, Math.max(4, w1));
+        } else if (source === 'startDate') {
+          if (startInput.value) state.planStartDate = startInput.value;
+        }
+
+        mphInput.value = state.goalMph.toFixed(1);
+        mphSlider.value = state.goalMph.toFixed(1);
+
+        var mileSec = Math.round(3600 / state.goalMph);
+        minInput.value = Math.floor(mileSec / 60);
+        secInput.value = (mileSec % 60 < 10 ? '0' : '') + (mileSec % 60);
+        distInput.value = state.goalDist.toFixed(1);
+        weeksInput.value = state.goalWeeks;
+        startInput.value = state.planStartDate;
+
+        var totalTargetSec = (state.goalDist / state.goalMph) * 3600;
+        var targetVdot = calculateVDOT(state.goalDist * 1609.344, totalTargetSec / 60);
+        var paceStr = mphToPaceStr(state.goalMph);
+        var totalStr = formatTime(totalTargetSec);
+        var endDateLabel = addDaysStr(state.planStartDate, state.goalWeeks * 7);
+
+        byId('headerBadgeMph').textContent = state.goalMph.toFixed(1);
+        byId('headerGoalSummary').textContent =
+          state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + paceStr + '/mi • ' + totalStr + ')';
+        byId('headerDeadlineSummary').textContent = state.goalWeeks + ' Weeks (by ' + endDateLabel + ')';
+        byId('goalTargetDateBadge').textContent = 'By ' + endDateLabel;
+        byId('goalTotalTimeDisplay').textContent = totalStr;
+        byId('goalTargetVdotDisplay').textContent = targetVdot.toFixed(1);
+        byId('kpiTargetVdot').textContent = targetVdot.toFixed(1);
+        byId('kpiDistLabel').textContent = 'Current ' + state.goalDist.toFixed(1) + '-Mi Ability';
+        byId('chartTitle').textContent =
+          state.goalWeeks + '-Week ' + state.goalDist.toFixed(2) + '-Mile Pace Trajectory vs. ' + state.goalMph.toFixed(1) + ' MPH Goal';
+        byId('chartTargetLegend').textContent = state.goalMph.toFixed(1) + ' MPH Goal';
+
+        var goal3MiSec = (3.0 / mphFromVDOT(targetVdot, 3.0)) * 3600;
+        var goalPeer = getPeerComparison(goal3MiSec);
+        byId('peerGoalTitle').textContent = 'Your ' + state.goalDist.toFixed(1) + '-Mi Goal';
+        byId('peerGoalRef').textContent = state.goalMph.toFixed(2) + ' mph (' + totalStr + ')';
+        byId('peerGoalPctLabel').textContent = goalPeer.percentile + 'th %ile Rank';
+      }
+
+      function computeModel() {
+        var sortedWorkouts = state.workouts.slice().sort(function (a, b) {
+          return (b.date || '').localeCompare(a.date || '');
+        });
+
+        var speedVdots = [];
+        var threshVdots = [];
+        var baseVdots = [];
+        var latestIncline = 0.0;
+        var ellipticalBoost = 0;
+
+        for (var i = 0; i < sortedWorkouts.length; i++) {
+          var w = sortedWorkouts[i];
+          if (i === 0 && typeof w.incline === 'number') latestIncline = w.incline;
+          var incMult = 1 + ((w.incline || 0) * 0.015);
+          var rpeVal = typeof w.rpe === 'number' ? w.rpe : 7;
+
+          if (w.type === 'speed' && w.reps && w.reps.length) {
+            var totalSec = 0;
+            var totalMi = 0;
+            for (var r = 0; r < w.reps.length; r++) {
+              totalSec += w.reps[r].sec;
+              totalMi += w.reps[r].mph * (w.reps[r].sec / 3600);
+            }
+            if (totalSec > 0 && totalMi > 0) {
+              var avgMph = totalMi / (totalSec / 3600);
+              var eq1MiMins = (60 / avgMph) * 1.115;
+              speedVdots.push(calculateVDOT(1609.344, eq1MiMins) * incMult);
+            }
+          } else if (w.type === 'threshold') {
+            var tTotalMin = (w.reps || 3) * (w.minPerRep || 4);
+            var tMph = w.speedMph || 7.5;
+            var tDistMi = tMph * (tTotalMin / 60);
+            threshVdots.push(calculateVDOT(tDistMi * 1609.344, tTotalMin * 1.03) * incMult);
+          } else if (w.type === 'base') {
+            var bDist = w.dist || 2.0;
+            var bMin = (w.totalSec || 1200) / 60;
+            var effortFactor = (w.isMaxEffort || rpeVal >= 8) ? 1.0 : (rpeVal >= 6 ? 0.93 : 0.88);
+            baseVdots.push(calculateVDOT(bDist * 1609.344, bMin * effortFactor) * incMult);
+          } else if (w.type === 'elliptical') {
+            ellipticalBoost = Math.min(0.9, ellipticalBoost + 0.25);
+          }
+        }
+
+        function avgArr(arr) {
+          if (!arr.length) return null;
+          var s = 0;
+          for (var j = 0; j < arr.length; j++) s += arr[j];
+          return s / arr.length;
+        }
+
+        var speedVdot = avgArr(speedVdots);
+        var threshVdot = avgArr(threshVdots);
+        var baseVdot = avgArr(baseVdots);
+
+        var weights = [];
+        if (speedVdot !== null) weights.push({ val: speedVdot, w: 0.28 });
+        if (threshVdot !== null) weights.push({ val: threshVdot, w: 0.34 });
+        if (baseVdot !== null) weights.push({ val: baseVdot, w: 0.38 });
+
+        var effectiveVdot = 36.0;
+        if (weights.length > 0) {
+          var wSum = 0;
+          var vSum = 0;
+          for (var k = 0; k < weights.length; k++) {
+            wSum += weights[k].w;
+            vSum += weights[k].val * weights[k].w;
+          }
+          effectiveVdot = (vSum / wSum) + ellipticalBoost;
+        }
+
+        var recentCount = Math.min(3, sortedWorkouts.length);
+        var sorenessSum = 0;
+        var latestSoreness = 2;
+        var latestSorenessArea = 'None / Fresh';
+        for (var sIdx = 0; sIdx < recentCount; sIdx++) {
+          var sVal = typeof sortedWorkouts[sIdx].soreness === 'number' ? sortedWorkouts[sIdx].soreness : 3;
+          sorenessSum += sVal;
+          if (sIdx === 0) {
+            latestSoreness = sVal;
+            latestSorenessArea = sortedWorkouts[0].sorenessArea || 'None / Fresh';
+          }
+        }
+        var avgSoreness = recentCount > 0 ? (sorenessSum / recentCount) : 2.0;
+
+        var targetGoalSec = (state.goalDist / state.goalMph) * 3600;
+        var targetVdot = calculateVDOT(state.goalDist * 1609.344, targetGoalSec / 60);
+
+        var currentGoalDistMph = mphFromVDOT(effectiveVdot, state.goalDist);
+        var currentGoalDistSec = (state.goalDist / currentGoalDistMph) * 3600;
+        var current1MiMph = mphFromVDOT(effectiveVdot, 1.0);
+        var current1MiSec = 3600 / current1MiMph;
+        var current3MiMph = mphFromVDOT(effectiveVdot, 3.0);
+        var current3MiSec = (3.0 / current3MiMph) * 3600;
+
+        var goalProximityPct = Math.min(100, (currentGoalDistMph / state.goalMph) * 100);
+        var mphGap = state.goalMph - currentGoalDistMph;
+        var timeGapSec = Math.max(0, currentGoalDistSec - targetGoalSec);
+
+        var vdotGap = Math.max(0, targetVdot - effectiveVdot);
+        var reqWeeklyVdotGain = vdotGap / Math.max(1, state.goalWeeks);
+        var naturalWeeklyGain = 0.44 * (state.legDays >= 3 ? 0.90 : 1.0);
+        var naturalWeeksNeeded = vdotGap <= 0.1 ? 0 : Math.ceil(vdotGap / naturalWeeklyGain);
+
+        var feasibility = 'Achievable';
+        if (reqWeeklyVdotGain > 0.75) feasibility = 'Aggressive';
+        else if (reqWeeklyVdotGain > 0.52) feasibility = 'Ambitious';
+
+        var weeklyPlan = [];
+        var runningVdot = effectiveVdot;
+
+        for (var wk = 1; wk <= state.goalWeeks; wk++) {
+          var isDeload = (wk % 4 === 0 && wk !== state.goalWeeks);
+          var isPeakWeek = (wk === state.goalWeeks);
+          var isRecoveryAdjusted = (wk === 1 && latestSoreness >= 6);
+
+          var wkGain = reqWeeklyVdotGain;
+          if (isDeload) wkGain *= 0.45;
+          else if (isPeakWeek) wkGain *= 0.85;
+          else wkGain *= 1.12;
+
+          runningVdot = Math.min(targetVdot + 0.3, runningVdot + wkGain);
+
+          var projGoalMph = mphFromVDOT(runningVdot, state.goalDist);
+          var projGoalSec = (state.goalDist / projGoalMph) * 3600;
+          var projThreshMph = mphFromVDOT(runningVdot, 2.2);
+          var projEasyMph = Math.max(5.2, mphFromVDOT(runningVdot, 6.0) * 0.86);
+          var projSpeedMph = Math.min(13.5, mphFromVDOT(runningVdot, 1.0) * 1.14);
+
+          var wkStartLabel = addDaysStr(state.planStartDate, (wk - 1) * 7);
+          var wkEndLabel = addDaysStr(state.planStartDate, wk * 7 - 1);
+
+          var speedReps = isDeload ? 4 : 6;
+          var speedSec = isDeload ? 45 : Math.min(75, 45 + Math.floor((wk / state.goalWeeks) * 30));
+          var threshRx = isDeload
+            ? '2 × 4 min @ ' + (projThreshMph - 0.2).toFixed(1) + ' mph'
+            : (wk <= 3 ? '3 × 3.5 min' : '4 × 4 min') + ' @ ' + projThreshMph.toFixed(1) + ' mph';
+          var baseDist = isDeload
+            ? Math.max(2.0, state.goalDist * 0.75)
+            : Math.min(4.5, Math.max(2.5, state.goalDist * (0.85 + (wk / state.goalWeeks) * 0.35)));
+
+          var sessions = [];
+          if (isPeakWeek) {
+            sessions = [
+              { day: 'Day 1 (Mon)', type: 'Tune-Up Speed', rx: '3 × 45s @ ' + projSpeedMph.toFixed(1) + ' mph (90s rest)', note: 'Sharp leg turnover, zero fatigue' },
+              { day: 'Day 2 (Wed)', type: 'Shakeout Run', rx: '1.5 mi easy @ ' + projEasyMph.toFixed(1) + ' mph + 4 strides', note: 'Stay loose before goal test' },
+              { day: 'Day 3 (Fri)', type: 'GOAL TIME TRIAL', rx: state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + formatTime(targetGoalSec) + ')', note: 'Even splits at ' + mphToPaceStr(state.goalMph) + '/mi!' },
+              { day: 'Day 4 (Sun)', type: 'Recovery Flush', rx: '30 min Elliptical @ 135 SPM', note: 'Post-goal active recovery' }
+            ];
+          } else {
+            sessions = [
+              {
+                day: 'Day 1 (Mon)',
+                type: 'Speed & VO2 Intervals',
+                rx: speedReps + ' × ' + speedSec + 's @ ' + projSpeedMph.toFixed(1) + ' mph (1.0% inc)',
+                note: '90s standing rest; builds top-end speed reserve'
+              },
+              {
+                day: 'Day 2 (Wed)',
+                type: 'Lactate Threshold',
+                rx: threshRx + ' (60–75s walk rest)',
+                note: isRecoveryAdjusted ? 'Cap RPE at 7/10 while ' + latestSorenessArea + ' recovers' : 'Raises sustainable redline pace'
+              },
+              {
+                day: 'Day 3 (Fri)',
+                type: isRecoveryAdjusted ? 'Low-Impact Swap' : 'Aerobic Base Run',
+                rx: isRecoveryAdjusted
+                  ? '35 min Elliptical (heels flat) or ' + baseDist.toFixed(1) + ' mi @ ' + (projEasyMph - 0.2).toFixed(1) + ' mph'
+                  : baseDist.toFixed(1) + ' mi @ ' + projEasyMph.toFixed(1) + ' mph (Zone 2, <155 bpm)',
+                note: isRecoveryAdjusted ? 'Soreness (' + latestSoreness + '/10) protection active' : 'Builds capillary density & stamina'
+              },
+              {
+                day: 'Day 4 (Sun)',
+                type: 'Elliptical Aerobic Flush',
+                rx: (isDeload ? '30' : '35–40') + ' min @ 140 SPM (Lvl 7–9)',
+                note: 'Zero-impact aerobic volume after leg days'
+              }
+            ];
+          }
+
+          weeklyPlan.push({
+            week: wk,
+            dateRange: wkStartLabel + ' – ' + wkEndLabel,
+            isDeload: isDeload,
+            isPeakWeek: isPeakWeek,
+            isRecoveryAdjusted: isRecoveryAdjusted,
+            vdot: runningVdot,
+            projGoalMph: projGoalMph,
+            projGoalSec: projGoalSec,
+            sessions: sessions
+          });
+        }
+
+        return {
+          sortedWorkouts: sortedWorkouts,
+          latestIncline: latestIncline,
+          speedVdot: speedVdot,
+          threshVdot: threshVdot,
+          baseVdot: baseVdot,
+          effectiveVdot: effectiveVdot,
+          targetVdot: targetVdot,
+          targetGoalSec: targetGoalSec,
+          currentGoalDistMph: currentGoalDistMph,
+          currentGoalDistSec: currentGoalDistSec,
+          current1MiSec: current1MiSec,
+          current3MiSec: current3MiSec,
+          goalProximityPct: goalProximityPct,
+          mphGap: mphGap,
+          timeGapSec: timeGapSec,
+          naturalWeeksNeeded: naturalWeeksNeeded,
+          feasibility: feasibility,
+          avgSoreness: avgSoreness,
+          latestSoreness: latestSoreness,
+          latestSorenessArea: latestSorenessArea,
+          currentPeer: getPeerComparison(current3MiSec),
+          weeklyPlan: weeklyPlan
+        };
+      }
+
+      function renderRepsTable() {
+        var tbody = byId('repsTableBody');
+        var html = '';
+        var totalSec = 0;
+        var totalMi = 0;
+
+        for (var i = 0; i < state.draftReps.length; i++) {
+          var rep = state.draftReps[i];
+          var distMi = rep.mph * (rep.sec / 3600);
+          totalSec += rep.sec;
+          totalMi += distMi;
+
+          html += '<tr class="border-b border-slate-800/60">' +
+            '<td class="mono py-1.5 font-bold text-slate-400">#' + (i + 1) + '</td>' +
+            '<td class="py-1"><input type="number" step="0.1" min="5.0" max="15.0" data-rep-idx="' + i + '" data-field="mph" value="' + rep.mph.toFixed(1) + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
+            '<td class="py-1"><input type="number" step="5" min="10" max="300" data-rep-idx="' + i + '" data-field="sec" value="' + rep.sec + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
+            '<td class="mono py-1.5 text-right text-[11px] text-slate-300">' + distMi.toFixed(3) + ' mi <span class="text-slate-500">(' + mphToPaceStr(rep.mph) + ')</span></td>' +
+          '</tr>';
+        }
+        tbody.innerHTML = html;
+
+        var avgMph = totalSec > 0 ? totalMi / (totalSec / 3600) : 0;
+        byId('intervalSummaryBadge').textContent = totalMi.toFixed(2) + ' mi • ' + avgMph.toFixed(2) + ' mph';
+        byId('totalIntervalTime').textContent = formatTime(totalSec);
+      }
+
+      function renderWorkoutHistory(sortedWorkouts) {
+        var list = byId('workoutHistoryList');
+        byId('loggedCountBadge').textContent = sortedWorkouts.length + ' Runs';
+
+        if (!sortedWorkouts.length) {
+          list.innerHTML = '<p class="py-4 text-center text-xs text-slate-400">No workouts logged yet. Add one above!</p>';
+          return;
+        }
+
+        var typeLabels = {
+          speed: 'SPEED',
+          threshold: 'THRESHOLD',
+          base: 'BASE RUN',
+          elliptical: 'ELLIPTICAL'
+        };
+
+        var html = '';
+        for (var i = 0; i < sortedWorkouts.length; i++) {
+          var w = sortedWorkouts[i];
+          var isEditing = state.editingWorkoutId === w.id;
+          var rpeVal = typeof w.rpe === 'number' ? w.rpe : 7;
+          var soreVal = typeof w.soreness === 'number' ? w.soreness : 2;
+          var soreArea = w.sorenessArea && w.sorenessArea !== 'None / Fresh' ? ' (' + w.sorenessArea + ')' : '';
+          var tod = w.timeOfDay ? ' • ' + w.timeOfDay : '';
+          var hrTag = w.avgHr ? ' • ' + w.avgHr + ' bpm' : '';
+          var notesHtml = w.notes ? '<p class="mt-1 text-[11px] italic text-slate-400">"' + w.notes + '"</p>' : '';
+
+          html += '<div class="rounded-xl border ' + (isEditing ? 'border-amber-400 bg-amber-500/10' : 'border-slate-800 bg-slate-950') + ' p-3 text-xs">' +
+            '<div class="flex items-start justify-between gap-2">' +
+              '<div>' +
+                '<div class="mb-1 flex flex-wrap items-center gap-1.5">' +
+                  '<span class="rounded bg-teal-500/15 px-1.5 py-0.5 font-mono text-[10px] font-bold text-teal-300">' + (typeLabels[w.type] || 'RUN') + '</span>' +
+                  '<span class="mono text-[11px] text-slate-400">' + w.date + tod + hrTag + '</span>' +
+                '</div>' +
+                '<strong class="block text-white">' + w.title + '</strong>' +
+                '<span class="mono mt-0.5 block text-[11px] text-slate-300">' + w.summary + '</span>' +
+                '<div class="mt-1.5 flex flex-wrap items-center gap-2 font-mono text-[10px]">' +
+                  '<span class="rounded bg-amber-500/15 px-1.5 py-0.5 text-amber-300">Difficulty: ' + rpeVal + '/10</span>' +
+                  '<span class="rounded ' + (soreVal >= 6 ? 'bg-rose-500/20 text-rose-300' : 'bg-slate-800 text-slate-300') + ' px-1.5 py-0.5">Soreness: ' + soreVal + '/10' + soreArea + '</span>' +
+                '</div>' +
+                notesHtml +
+              '</div>' +
+              '<div class="flex shrink-0 items-center gap-1">' +
+                '<button type="button" data-edit-id="' + w.id + '" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2 py-1 text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/30">Edit</button>' +
+                '<button type="button" data-del-id="' + w.id + '" class="rounded-lg px-1.5 py-1 text-sm font-bold text-slate-500 hover:text-rose-400" title="Delete">×</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>';
+        }
+        list.innerHTML = html;
+      }
+
+      function setLogTab(tabName) {
+        state.activeLogTab = tabName;
+        var tabs = document.querySelectorAll('.log-type-tab');
+        for (var i = 0; i < tabs.length; i++) {
+          if (tabs[i].getAttribute('data-log-type') === tabName) {
+            tabs[i].classList.add('bg-teal-400', 'text-slate-950');
+            tabs[i].classList.remove('text-slate-400');
+          } else {
+            tabs[i].classList.remove('bg-teal-400', 'text-slate-950');
+            tabs[i].classList.add('text-slate-400');
+          }
+        }
+        var panels = ['Speed', 'Threshold', 'Base', 'Elliptical'];
+        for (var j = 0; j < panels.length; j++) {
+          var el = byId('logPanel' + panels[j]);
+          if (panels[j].toLowerCase() === tabName) el.classList.remove('hidden');
+          else el.classList.add('hidden');
+        }
+      }
+
+      function startEditWorkout(id) {
+        var target = null;
+        for (var i = 0; i < state.workouts.length; i++) {
+          if (state.workouts[i].id === id) {
+            target = state.workouts[i];
+            break;
+          }
+        }
+        if (!target) return;
+
+        state.editingWorkoutId = target.id;
+        setLogTab(target.type);
+        byId('logDateInput').value = target.date || '2026-12-14';
+        byId('logTimeOfDayInput').value = target.timeOfDay || 'Evening (PM)';
+        byId('logInclineInput').value = typeof target.incline === 'number' ? target.incline.toFixed(1) : '0.0';
+        byId('logHrInput').value = target.avgHr ? target.avgHr : '';
+
+        var rpeVal = typeof target.rpe === 'number' ? target.rpe : 7;
+        var soreVal = typeof target.soreness === 'number' ? target.soreness : 3;
+        byId('logRpeInput').value = rpeVal;
+        byId('logRpeValLabel').textContent = rpeVal + '/10';
+        byId('logSorenessInput').value = soreVal;
+        byId('logSorenessValLabel').textContent = soreVal + '/10';
+        byId('logSorenessAreaInput').value = target.sorenessArea || 'None / Fresh';
+        byId('logNotesInput').value = target.notes || '';
+
+        if (target.type === 'speed' && target.reps) {
+          state.draftReps = JSON.parse(JSON.stringify(target.reps));
+          renderRepsTable();
+        } else if (target.type === 'threshold') {
+          byId('threshRepsInput').value = target.reps || 3;
+          byId('threshMinInput').value = target.minPerRep || 4;
+          byId('threshSpeedInput').value = target.speedMph || 7.4;
+        } else if (target.type === 'base') {
+          byId('baseDistInput').value = target.dist || 2.5;
+          var tSec = target.totalSec || 1500;
+          byId('baseMinInput').value = Math.floor(tSec / 60);
+          byId('baseSecInput').value = tSec % 60;
+          byId('baseMaxEffortCheck').checked = !!target.isMaxEffort;
+        } else if (target.type === 'elliptical') {
+          byId('ellipMinInput').value = target.minutes || 35;
+          byId('ellipSpmInput').value = target.spm || 140;
+          byId('ellipResInput').value = target.res || 8;
+        }
+
+        byId('editingBannerText').textContent = 'Editing: ' + target.title;
+        byId('editingBanner').classList.remove('hidden');
+        byId('editingBanner').classList.add('flex');
+        byId('saveWorkoutBtn').textContent = 'Save Changes';
+        renderAll();
+      }
+
+      function cancelEditWorkout() {
+        state.editingWorkoutId = null;
+        byId('editingBanner').classList.add('hidden');
+        byId('editingBanner').classList.remove('flex');
+        byId('saveWorkoutBtn').textContent = '+ Save Workout';
+        renderAll();
+      }
+
+      function renderWeeklyPlan(model) {
+        var alertBox = byId('recoveryAlertBox');
+        if (model.latestSoreness >= 6) {
+          alertBox.classList.remove('hidden');
+          alertBox.innerHTML = '<strong>Recovery Adjustment Active:</strong> Your latest run reported <strong>' + model.latestSoreness + '/10 soreness (' + model.latestSorenessArea + ')</strong>. Week 1 swaps high-impact mileage for a low-impact elliptical flush and caps threshold intensity until soreness drops below 5/10.';
+        } else {
+          alertBox.classList.add('hidden');
+        }
+
+        var filterBar = byId('weekFilterBar');
+        var fHtml = '<button type="button" data-wk-filter="all" class="wk-filter-btn rounded-lg px-2.5 py-1 text-xs font-bold ' + (state.weekFilter === 'all' ? 'bg-teal-400 text-slate-950' : 'border border-slate-700 bg-slate-950 text-slate-300') + '">All ' + state.goalWeeks + ' Wks</button>';
+        for (var wIdx = 0; wIdx < model.weeklyPlan.length; wIdx++) {
+          var wNum = model.weeklyPlan[wIdx].week;
+          var activeWk = String(state.weekFilter) === String(wNum);
+          fHtml += '<button type="button" data-wk-filter="' + wNum + '" class="wk-filter-btn rounded-lg px-2.5 py-1 font-mono text-xs font-bold ' + (activeWk ? 'bg-teal-400 text-slate-950' : 'border border-slate-700 bg-slate-950 text-slate-300') + '">W' + wNum + '</button>';
+        }
+        filterBar.innerHTML = fHtml;
+
+        var container = byId('weeklyPlanContainer');
+        var html = '';
+        for (var i = 0; i < model.weeklyPlan.length; i++) {
+          var wk = model.weeklyPlan[i];
+          if (state.weekFilter !== 'all' && String(wk.week) !== String(state.weekFilter)) continue;
+
+          var tagLabel = wk.isPeakWeek ? 'GOAL TEST WEEK' : (wk.isDeload ? 'DELOAD WEEK' : (wk.isRecoveryAdjusted ? 'RECOVERY MODIFIED' : 'BUILD WEEK'));
+          var tagColor = wk.isPeakWeek ? 'text-emerald-300 bg-emerald-500/15 border-emerald-500/40' : (wk.isDeload ? 'text-indigo-300 bg-indigo-500/15 border-indigo-500/40' : (wk.isRecoveryAdjusted ? 'text-amber-300 bg-amber-500/15 border-amber-500/40' : 'text-teal-300 bg-teal-500/15 border-teal-500/40'));
+
+          var rowsHtml = '';
+          for (var s = 0; s < wk.sessions.length; s++) {
+            var sess = wk.sessions[s];
+            rowsHtml += '<div class="rounded-lg border border-slate-800/80 bg-slate-950/90 p-2.5 text-xs">' +
+              '<div class="flex flex-wrap items-center justify-between gap-1">' +
+                '<span class="font-bold text-white">' + sess.day + ' • <span class="text-teal-300">' + sess.type + '</span></span>' +
+                '<span class="mono font-bold text-amber-300">' + sess.rx + '</span>' +
+              '</div>' +
+              '<p class="mt-0.5 text-[11px] text-slate-400">' + sess.note + '</p>' +
+            '</div>';
+          }
+
+          html += '<div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">' +
+            '<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">' +
+              '<div>' +
+                '<div class="flex items-center gap-2">' +
+                  '<strong class="text-sm text-white">Week ' + wk.week + '</strong>' +
+                  '<span class="mono text-xs text-slate-400">(' + wk.dateRange + ')</span>' +
+                  '<span class="rounded-full border px-2 py-0.5 font-mono text-[10px] font-bold ' + tagColor + '">' + tagLabel + '</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="mono text-right text-xs">' +
+                '<span class="text-slate-400">Projected ' + state.goalDist.toFixed(1) + '-Mi: </span>' +
+                '<strong class="text-teal-300">' + wk.projGoalMph.toFixed(2) + ' mph (' + formatTime(wk.projGoalSec) + ')</strong>' +
+              '</div>' +
+            '</div>' +
+            '<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">' + rowsHtml + '</div>' +
+          '</div>';
+        }
+        container.innerHTML = html;
+      }
+
+      function drawChart(model) {
+        var canvas = byId('progressionChart');
+        if (!canvas || !canvas.getContext) return;
+        var parent = canvas.parentElement;
+        var width = parent ? parent.clientWidth : 600;
+        var height = parent ? parent.clientHeight : 256;
+        if (width <= 0) width = 600;
+        if (height <= 0) height = 256;
+
+        var dpr = window.devicePixelRatio || 1;
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+        var ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, width, height);
+
+        var t = getActiveTheme();
+        var padL = 46;
+        var padR = 20;
+        var padT = 22;
+        var padB = 34;
+        var plotW = width - padL - padR;
+        var plotH = height - padT - padB;
+
+        var points = [{ label: 'Now', mph: model.currentGoalDistMph }];
+        for (var i = 0; i < model.weeklyPlan.length; i++) {
+          points.push({
+            label: 'W' + model.weeklyPlan[i].week,
+            mph: model.weeklyPlan[i].projGoalMph
+          });
+        }
+
+        var minVal = Math.min(model.currentGoalDistMph, state.goalMph) - 0.5;
+        var maxVal = Math.max(points[points.length - 1].mph, state.goalMph) + 0.4;
+        minVal = Math.floor(minVal * 2) / 2;
+        maxVal = Math.ceil(maxVal * 2) / 2;
+        if (maxVal - minVal < 1.5) maxVal = minVal + 1.5;
+
+        function yFor(val) {
+          return padT + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+        }
+        function xFor(idx) {
+          return padL + (idx / Math.max(1, points.length - 1)) * plotW;
+        }
+
+        // Grid
+        ctx.strokeStyle = t.grid;
+        ctx.lineWidth = 1;
+        ctx.fillStyle = t.muted;
+        ctx.font = '11px monospace';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (var v = minVal; v <= maxVal + 0.001; v += 0.5) {
+          var y = yFor(v);
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(width - padR, y);
+          ctx.stroke();
+          ctx.fillText(v.toFixed(1), padL - 8, y);
+        }
+
+        // Goal Target Line
+        var goalY = yFor(state.goalMph);
+        ctx.save();
+        ctx.strokeStyle = t.goal;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([6, 4]);
+        ctx.beginPath();
+        ctx.moveTo(padL, goalY);
+        ctx.lineTo(width - padR, goalY);
+        ctx.stroke();
+        ctx.restore();
+
+        // Trajectory Line
+        ctx.strokeStyle = t.a1;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (var p = 0; p < points.length; p++) {
+          var px = xFor(p);
+          var py = yFor(points[p].mph);
+          if (p === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Points & Labels
+        ctx.textAlign = 'center';
+        var labelStep = points.length > 14 ? 2 : 1;
+        for (var d = 0; d < points.length; d++) {
+          var dx = xFor(d);
+          var dy = yFor(points[d].mph);
+
+          ctx.fillStyle = t.page;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 5.5, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = points[d].mph >= state.goalMph - 0.02 ? t.a2 : t.a1;
+          ctx.beginPath();
+          ctx.arc(dx, dy, 4, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (d % labelStep === 0 || d === points.length - 1) {
+            ctx.fillStyle = t.text;
+            ctx.font = 'bold 10px monospace';
+            ctx.fillText(points[d].mph.toFixed(2), dx, dy - 12);
+
+            ctx.fillStyle = t.muted;
+            ctx.font = '10px sans-serif';
+            ctx.fillText(points[d].label, dx, height - 12);
+          }
+        }
+      }
+
+      function renderAll() {
+        applyTheme(state.themeId);
+        syncGoalControls('sync');
+        var model = computeModel();
+
+        // KPI Cards
+        byId('inclineBadge').textContent = model.latestIncline.toFixed(1) + '% Inc';
+        byId('kpiCurrentMph').textContent = model.currentGoalDistMph.toFixed(2);
+        byId('kpiCurrentPace').textContent = '(' + mphToPaceStr(model.currentGoalDistMph) + '/mi)';
+        byId('kpiCurrentGoalDistTime').textContent = formatTime(model.currentGoalDistSec);
+
+        var gapEl = byId('kpiMphGap');
+        if (model.mphGap <= 0.02) {
+          gapEl.textContent = 'Goal Met!';
+          gapEl.style.color = '#34d399';
+        } else {
+          gapEl.textContent = '-' + model.mphGap.toFixed(2) + ' mph';
+          gapEl.style.color = '#fbbf24';
+        }
+
+        byId('kpiTimeGap').textContent = model.timeGapSec <= 1 ? 'On Target' : '+' + formatTime(model.timeGapSec) + ' to cut';
+        byId('kpiPredictedWeeks').textContent = model.naturalWeeksNeeded === 0 ? 'Ready Now' : model.naturalWeeksNeeded + ' Wks';
+        byId('kpiGoalPct').textContent = '(' + model.goalProximityPct.toFixed(1) + '% there)';
+        byId('kpiGoalBar').style.width = model.goalProximityPct.toFixed(1) + '%';
+
+        var feasBadge = byId('timelineFeasibilityBadge');
+        feasBadge.textContent = model.feasibility;
+        feasBadge.style.color = model.feasibility === 'Achievable' ? '#6ee7b7' : (model.feasibility === 'Ambitious' ? '#fcd34d' : '#fda4af');
+
+        var readyBadge = byId('kpiReadinessBadge');
+        if (model.latestSoreness >= 6) {
+          readyBadge.textContent = 'Recovery Focus';
+          readyBadge.style.color = '#fda4af';
+        } else {
+          readyBadge.textContent = 'Fresh / Ready';
+          readyBadge.style.color = '#a5b4fc';
+        }
+
+        byId('kpiVdot').textContent = model.effectiveVdot.toFixed(1);
+        byId('kpiCurrent1Mi').textContent = formatTime(model.current1MiSec);
+
+        byId('kpiPeerPercentile').textContent = model.currentPeer.percentile + 'th';
+        byId('kpiPeerTierBadge').textContent = model.currentPeer.label;
+        byId('kpiPeerSummary').textContent = 'Faster than ~' + model.currentPeer.percentile + '% of 23-year-old female runners';
+        byId('peerStandingTag').textContent = 'Current: ' + model.currentPeer.percentile + 'th Percentile (' + model.currentPeer.label + ')';
+
+        // History & Engine Footer
+        byId('avgSorenessBadge').textContent = 'Avg Soreness: ' + model.avgSoreness.toFixed(1) + '/10';
+        byId('telemetrySpeedVdot').textContent = model.speedVdot !== null ? model.speedVdot.toFixed(1) : '—';
+        byId('telemetryThreshVdot').textContent = model.threshVdot !== null ? model.threshVdot.toFixed(1) : '—';
+        byId('telemetryBaseVdot').textContent = model.baseVdot !== null ? model.baseVdot.toFixed(1) : '—';
+
+        byId('legDaysSelect').value = String(state.legDays);
+        byId('adaptivePlanSubtitle').textContent =
+          'Auto-calibrated to close your VDOT gap over ' + state.goalWeeks + ' weeks • Adjusts automatically when soreness ≥ 6/10';
+
+        renderRepsTable();
+        renderWorkoutHistory(model.sortedWorkouts);
+        renderWeeklyPlan(model);
+        drawChart(model);
+        saveState(state);
+      }
+
+      function bindEvents() {
+        // Theme Studio Controls
+        byId('toggleThemeDrawerBtn').addEventListener('click', function () {
+          byId('themeDrawer').classList.toggle('hidden');
+        });
+        byId('closeThemeDrawerBtn').addEventListener('click', function () {
+          byId('themeDrawer').classList.add('hidden');
+        });
+        byId('randomThemeBtn').addEventListener('click', function () {
+          var rand = THEMES[Math.floor(Math.random() * THEMES.length)];
+          if (rand) {
+            applyTheme(rand.id);
+            drawChart(computeModel());
+            saveState(state);
+          }
+        });
+        byId('themeDrawer').addEventListener('click', function (e) {
+          var btn = e.target.closest ? e.target.closest('[data-select-theme]') : null;
+          if (btn) {
+            applyTheme(btn.getAttribute('data-select-theme'));
+            drawChart(computeModel());
+            saveState(state);
+            return;
+          }
+          var fBtn = e.target.closest ? e.target.closest('[data-theme-filter]') : null;
+          if (fBtn) {
+            state.themeFilter = fBtn.getAttribute('data-theme-filter');
+            renderThemeGrid();
+          }
+        });
+
+        // Goal & Timeline Inputs
+        byId('goalMphInput').addEventListener('input', function () {
+          syncGoalControls('mphInput');
+          renderAll();
+        });
+        byId('goalMphSlider').addEventListener('input', function () {
+          syncGoalControls('mphSlider');
+          renderAll();
+        });
+        byId('goalMileMinInput').addEventListener('input', function () {
+          syncGoalControls('mileTime');
+          renderAll();
+        });
+        byId('goalMileSecInput').addEventListener('input', function () {
+          syncGoalControls('mileTime');
+          renderAll();
+        });
+        byId('goalDistInput').addEventListener('input', function () {
+          syncGoalControls('distInput');
+          renderAll();
+        });
+        byId('goalWeeksInput').addEventListener('input', function () {
+          syncGoalControls('weeksInput');
+          state.weekFilter = 'all';
+          renderAll();
+        });
+        byId('planStartDateInput').addEventListener('change', function () {
+          syncGoalControls('startDate');
+          renderAll();
+        });
+
+        // Presets & Quick Distance
+        var presetBtns = document.querySelectorAll('.goal-preset-btn');
+        for (var i = 0; i < presetBtns.length; i++) {
+          presetBtns[i].addEventListener('click', function () {
+            state.goalMph = parseFloat(this.getAttribute('data-mph')) || 8.0;
+            state.goalDist = parseFloat(this.getAttribute('data-dist')) || 3.0;
+            state.goalWeeks = parseInt(this.getAttribute('data-weeks'), 10) || 12;
+            state.weekFilter = 'all';
+            renderAll();
+          });
+        }
+
+        var distBtns = document.querySelectorAll('.quick-dist-btn');
+        for (var j = 0; j < distBtns.length; j++) {
+          distBtns[j].addEventListener('click', function () {
+            state.goalDist = parseFloat(this.getAttribute('data-dist-quick')) || 3.0;
+            renderAll();
+          });
+        }
+
+        // Difficulty & Soreness Sliders
+        byId('logRpeInput').addEventListener('input', function () {
+          byId('logRpeValLabel').textContent = this.value + '/10';
+        });
+        byId('logSorenessInput').addEventListener('input', function () {
+          byId('logSorenessValLabel').textContent = this.value + '/10';
+        });
+
+        // Workout Type Tabs
+        var logTabs = document.querySelectorAll('.log-type-tab');
+        for (var t = 0; t < logTabs.length; t++) {
+          logTabs[t].addEventListener('click', function () {
+            setLogTab(this.getAttribute('data-log-type'));
+          });
+        }
+
+        // Reps Table Live Edits
+        byId('repsTableBody').addEventListener('input', function (e) {
+          var target = e.target;
+          if (!target || !target.hasAttribute('data-rep-idx')) return;
+          var idx = parseInt(target.getAttribute('data-rep-idx'), 10);
+          var field = target.getAttribute('data-field');
+          var val = parseFloat(target.value);
+          if (!isNaN(val) && state.draftReps[idx]) {
+            state.draftReps[idx][field] = val;
+            renderRepsTable();
+          }
+        });
+
+        byId('addRepBtn').addEventListener('click', function () {
+          if (state.draftReps.length < 12) {
+            var last = state.draftReps[state.draftReps.length - 1] || { mph: 9.0, sec: 45 };
+            state.draftReps.push({ mph: last.mph, sec: last.sec });
+            renderRepsTable();
+          }
+        });
+
+        byId('removeRepBtn').addEventListener('click', function () {
+          if (state.draftReps.length > 1) {
+            state.draftReps.pop();
+            renderRepsTable();
+          }
+        });
+
+        // Save New or Edited Workout
+        byId('saveWorkoutBtn').addEventListener('click', function () {
+          var dateVal = byId('logDateInput').value || '2026-12-14';
+          var todVal = byId('logTimeOfDayInput').value || 'Evening (PM)';
+          var incVal = parseFloat(byId('logInclineInput').value);
+          if (isNaN(incVal)) incVal = 0.0;
+          var hrRaw = parseInt(byId('logHrInput').value, 10);
+          var hrVal = !isNaN(hrRaw) ? hrRaw : null;
+          var rpeVal = parseInt(byId('logRpeInput').value, 10) || 7;
+          var soreVal = parseInt(byId('logSorenessInput').value, 10) || 3;
+          var soreArea = byId('logSorenessAreaInput').value || 'None / Fresh';
+          var notesVal = (byId('logNotesInput').value || '').trim();
+
+          var entry = {
+            id: state.editingWorkoutId || ('w-' + Date.now()),
+            date: dateVal,
+            timeOfDay: todVal,
+            type: state.activeLogTab,
+            incline: incVal,
+            avgHr: hrVal,
+            rpe: rpeVal,
+            soreness: soreVal,
+            sorenessArea: soreArea,
+            notes: notesVal
+          };
+
+          if (state.activeLogTab === 'speed') {
+            var repsCopy = JSON.parse(JSON.stringify(state.draftReps));
+            var tSec = 0;
+            var tMi = 0;
+            for (var r = 0; r < repsCopy.length; r++) {
+              tSec += repsCopy[r].sec;
+              tMi += repsCopy[r].mph * (repsCopy[r].sec / 3600);
+            }
+            var aMph = tSec > 0 ? tMi / (tSec / 3600) : 9.0;
+            entry.title = 'Speed & VO2 Max Intervals (' + repsCopy.length + ' Reps)';
+            entry.reps = repsCopy;
+            entry.summary = repsCopy.length + ' reps • ' + tMi.toFixed(2) + ' mi in ' + formatTime(tSec) + ' (' + aMph.toFixed(2) + ' mph avg)';
+          } else if (state.activeLogTab === 'threshold') {
+            var tReps = Math.max(1, parseInt(byId('threshRepsInput').value, 10) || 3);
+            var tMin = Math.max(1, parseFloat(byId('threshMinInput').value) || 3);
+            var tSpeed = Math.max(5.0, parseFloat(byId('threshSpeedInput').value) || 7.4);
+            var tDist = tSpeed * ((tReps * tMin) / 60);
+            entry.title = 'Lactate Threshold Cruise (' + tReps + ' × ' + tMin + ' min)';
+            entry.reps = tReps;
+            entry.minPerRep = tMin;
+            entry.speedMph = tSpeed;
+            entry.summary = tReps + ' × ' + tMin + ' min @ ' + tSpeed.toFixed(1) + ' mph (' + tDist.toFixed(2) + ' mi • ' + mphToPaceStr(tSpeed) + '/mi)';
+          } else if (state.activeLogTab === 'base') {
+            var bDist = Math.max(0.25, parseFloat(byId('baseDistInput').value) || 2.5);
+            var bMin = Math.max(1, parseInt(byId('baseMinInput').value, 10) || 25);
+            var bSec = Math.max(0, Math.min(59, parseInt(byId('baseSecInput').value, 10) || 0));
+            var totalB = bMin * 60 + bSec;
+            var bMph = bDist / (totalB / 3600);
+            var isMax = byId('baseMaxEffortCheck').checked;
+            entry.title = isMax ? 'Hard Effort Run / Time Trial' : 'Aerobic Base Run';
+            entry.dist = bDist;
+            entry.totalSec = totalB;
+            entry.isMaxEffort = isMax;
+            entry.summary = bDist.toFixed(2) + ' mi in ' + formatTime(totalB) + ' (' + bMph.toFixed(2) + ' mph • ' + mphToPaceStr(bMph) + '/mi)';
+          } else if (state.activeLogTab === 'elliptical') {
+            var eMin = Math.max(10, parseInt(byId('ellipMinInput').value, 10) || 35);
+            var eSpm = Math.max(90, parseInt(byId('ellipSpmInput').value, 10) || 140);
+            var eRes = Math.max(1, parseInt(byId('ellipResInput').value, 10) || 8);
+            entry.title = 'Elliptical Aerobic Flush';
+            entry.minutes = eMin;
+            entry.spm = eSpm;
+            entry.res = eRes;
+            entry.summary = eMin + ' min @ ' + eSpm + ' SPM (Resistance Lvl ' + eRes + ')';
+          }
+
+          if (state.editingWorkoutId) {
+            for (var i = 0; i < state.workouts.length; i++) {
+              if (state.workouts[i].id === state.editingWorkoutId) {
+                state.workouts[i] = entry;
+                break;
+              }
+            }
+            cancelEditWorkout();
+          } else {
+            state.workouts.unshift(entry);
+            byId('logNotesInput').value = '';
+          }
+
+          renderAll();
+        });
+
+        byId('cancelEditBtn').addEventListener('click', cancelEditWorkout);
+
+        // History Edit & Delete Delegation
+        byId('workoutHistoryList').addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target) return;
+          if (target.hasAttribute('data-edit-id')) {
+            startEditWorkout(target.getAttribute('data-edit-id'));
+          } else if (target.hasAttribute('data-del-id')) {
+            var delId = target.getAttribute('data-del-id');
+            var next = [];
+            for (var i = 0; i < state.workouts.length; i++) {
+              if (state.workouts[i].id !== delId) next.push(state.workouts[i]);
+            }
+            state.workouts = next;
+            if (state.editingWorkoutId === delId) cancelEditWorkout();
+            renderAll();
+          }
+        });
+
+        // Leg Days Selector
+        byId('legDaysSelect').addEventListener('change', function () {
+          state.legDays = parseInt(this.value, 10);
+          renderAll();
+        });
+
+        // Week Filter Pills Delegation
+        byId('weekFilterBar').addEventListener('click', function (e) {
+          var btn = e.target;
+          if (!btn || !btn.hasAttribute('data-wk-filter')) return;
+          state.weekFilter = btn.getAttribute('data-wk-filter');
+          renderAll();
+        });
+
+        // Export / Import JSON & Reset
+        byId('exportJsonBtn').addEventListener('click', function () {
+          byId('backupDrawer').classList.remove('hidden');
+          byId('backupTitle').textContent = 'Export JSON Workout & Plan Backup';
+          var exportObj = JSON.parse(JSON.stringify(state));
+          exportObj.editingWorkoutId = null;
+          byId('backupTextarea').value = JSON.stringify(exportObj, null, 2);
+          byId('backupTextarea').select();
+          try {
+            document.execCommand('copy');
+            byId('backupStatusMsg').textContent = 'Backup JSON copied to clipboard!';
+          } catch (e) {
+            byId('backupStatusMsg').textContent = 'Select all and copy or download the .json file below.';
+          }
+        });
+
+        byId('importJsonBtn').addEventListener('click', function () {
+          byId('backupDrawer').classList.remove('hidden');
+          byId('backupTitle').textContent = 'Import JSON Backup';
+          byId('backupTextarea').value = '';
+          byId('backupStatusMsg').textContent = 'Paste backup JSON or upload a .json file and click Load Backup Data.';
+        });
+
+        byId('closeBackupBtn').addEventListener('click', function () {
+          byId('backupDrawer').classList.add('hidden');
+        });
+
+        byId('downloadJsonFileBtn').addEventListener('click', function () {
+          var exportObj = JSON.parse(JSON.stringify(state));
+          exportObj.editingWorkoutId = null;
+          var jsonStr = JSON.stringify(exportObj, null, 2);
+          byId('backupTextarea').value = jsonStr;
+          var blob = new Blob([jsonStr], { type: 'application/json' });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement('a');
+          a.href = url;
+          a.download = 'running-tracker-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          URL.revokeObjectURL(url);
+          byId('backupStatusMsg').textContent = 'Downloaded JSON backup file!';
+        });
+
+        byId('uploadJsonFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (evt) {
+            byId('backupTextarea').value = evt.target.result || '';
+            byId('backupStatusMsg').textContent = 'File loaded into box—click "Load Backup Data" to apply.';
+          };
+          reader.readAsText(file);
+        });
+
+        byId('applyImportBtn').addEventListener('click', function () {
+          try {
+            var parsed = JSON.parse(byId('backupTextarea').value.trim());
+            if (parsed && Array.isArray(parsed.workouts)) {
+              state = parsed;
+              state.editingWorkoutId = null;
+              byId('backupDrawer').classList.add('hidden');
+              renderAll();
+            } else {
+              byId('backupStatusMsg').textContent = 'Invalid JSON backup format.';
+            }
+          } catch (e) {
+            byId('backupStatusMsg').textContent = 'Could not parse JSON. Ensure the full text was pasted.';
+          }
+        });
+
+        byId('resetAllBtn').addEventListener('click', function () {
+          state = cloneDefaultState();
+          cancelEditWorkout();
+          renderAll();
+        });
+
+        window.addEventListener('resize', function () {
+          drawChart(computeModel());
+        });
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function () {
+          bindEvents();
+          renderAll();
+        });
+      } else {
+        bindEvents();
+        renderAll();
+      }
+    })();
+  </script>
+</body>
+</html>
