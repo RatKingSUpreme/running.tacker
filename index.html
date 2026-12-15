@@ -1906,30 +1906,137 @@
           var repCount = isDeload ? 4 : 6;
           var threshMin = isDeload ? 3 : Math.min(6, 3 + Math.floor((wk - 1) / 3));
           var longMin = isDeload ? 22 : Math.min(42, 25 + Math.floor((wk - 1) * 1.5));
+          var walkRestSec = isDeload ? 75 : (wk <= 4 ? 75 : 60);
 
           var sessions = [];
           if (isPeak) {
-            sessions.push({ day: 'Day 1', type: 'Primer', rx: '4 × 30s @ ' + state.goalMph.toFixed(1) + ' mph (90s walk rest) — neuromuscular crispness' });
-            sessions.push({ day: 'Day 2', type: 'Flush', rx: '20 min easy Elliptical (135 SPM) + glute/hip mobility' });
-            sessions.push({ day: 'Day 3', type: 'Rest', rx: 'Full rest + hydration & carbs before goal effort' });
-            sessions.push({ day: 'Day 4', type: 'GOAL TRIAL', rx: state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + formatTime(targetGoalSec) + ' target)' });
+            sessions.push({
+              day: 'Session 1',
+              type: 'Race-Pace Primer',
+              rpeTarget: 'RPE 6–7/10',
+              rx: state.goalDist.toFixed(2) + ' mi Peak Taper Sharpening',
+              warmup: '5 min brisk walk (3.5 mph) → 5 min easy jog @ ' + wkEasyMph.toFixed(1) + ' mph + dynamic leg swings',
+              main: '4 × 30s @ ' + state.goalMph.toFixed(1) + ' mph (' + mphToPaceStr(state.goalMph) + '/mi) with 90s full walk recovery between reps',
+              cooldown: '5 min easy walk (3.2–3.5 mph) + gentle calf & hip flexor stretches',
+              cue: 'Stay snappy and relaxed—stop feeling fresh, never fatigued.'
+            });
+            sessions.push({
+              day: 'Session 2',
+              type: 'Recovery Flush',
+              rpeTarget: 'RPE 4/10',
+              rx: '20 min Low-Impact Elliptical Flush',
+              warmup: '3 min easy spin @ Level 4 (120 SPM) + 10 Cat-Cow & 12 glute bridges',
+              main: '14 min steady @ Level 6–7 (135–140 SPM), heels pressed flat on pedals (HR 125–140 bpm)',
+              cooldown: '3 min spin down @ Level 4 (110 SPM) + 45s Child’s Pose & Figure-4 glute stretch',
+              cue: 'Promotes blood flow to calves and glutes with zero pounding.'
+            });
+            sessions.push({
+              day: 'Session 3',
+              type: 'Pre-Trial Rest',
+              rpeTarget: 'RPE 1–2/10',
+              rx: 'Complete Rest & Glycogen Top-Off',
+              warmup: 'Optional 10 min light outdoor walk + 5 min gentle hip mobility',
+              main: 'No running or lifting today—focus on hydration, electrolytes, and 7.5+ hrs sleep',
+              cooldown: '5 min diaphragmatic breathing before bed',
+              cue: 'Trust your taper; supercompensation peaks 36–48 hrs after your primer.'
+            });
+            sessions.push({
+              day: 'Session 4',
+              type: 'GOAL TIME TRIAL',
+              rpeTarget: 'RPE 9.5/10',
+              rx: state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + formatTime(targetGoalSec) + ' target)',
+              warmup: '5 min brisk walk → 4 min easy jog @ ' + wkEasyMph.toFixed(1) + ' mph → 2 × 15s strides @ ' + state.goalMph.toFixed(1) + ' mph (60s rest)',
+              main: 'Run ' + state.goalDist.toFixed(2) + ' mi continuous @ ' + state.goalMph.toFixed(1) + ' mph (' + mphToPaceStr(state.goalMph) + '/mi) — even splits first 2/3, kick final 0.25 mi',
+              cooldown: '5–8 min slow walk (3.0–3.5 mph) until HR drops below 120 bpm + full lower-body stretch',
+              cue: 'Quick 175–180 SPM cadence, tall posture, relaxed shoulders, drive elbows straight back.'
+            });
           } else {
-            var s1Note = (wk === 1 && highSorenessActive)
-              ? 'Converted to 35 min Elliptical Flush (140 SPM, Lvl 8) due to ' + recentSoreness + '/10 ' + recentSorenessArea + ' soreness'
-              : repCount + ' × ' + repSec + 's @ ' + wkSpeedMph.toFixed(1) + ' mph (60–75s walk recovery)';
-            sessions.push({ day: 'Session 1', type: (wk === 1 && highSorenessActive) ? 'Recovery Flush' : 'Speed / VO2', rx: s1Note });
+            if (wk === 1 && highSorenessActive) {
+              sessions.push({
+                day: 'Session 1',
+                type: 'Recovery Flush',
+                rpeTarget: 'RPE 5/10',
+                rx: '35 min Elliptical Flush (Soreness Protocol)',
+                warmup: '5 min @ Level 5 (120–130 SPM) + 10 Cat-Cow, 12 glute bridges & 30s/side Figure-4 stretch',
+                main: '25 min steady Zone 2 @ Level 7–8 (138–142 SPM) — adjusted from speed reps due to ' + recentSoreness + '/10 ' + recentSorenessArea + ' soreness',
+                cooldown: '5 min spin down @ Level 4 (110 SPM) + 45s Child’s Pose',
+                cue: 'Keep heels flat on pedals so glutes work instead of lower back/calves.'
+              });
+            } else {
+              sessions.push({
+                day: 'Session 1',
+                type: 'Speed / VO2 Max',
+                rpeTarget: 'RPE 8.5–9/10',
+                rx: repCount + ' × ' + repSec + 's @ ' + wkSpeedMph.toFixed(1) + ' mph (' + mphToPaceStr(wkSpeedMph) + '/mi)',
+                warmup: '4 min brisk walk (3.8 mph) → 4 min easy jog @ ' + wkEasyMph.toFixed(1) + ' mph → 2 × 15s build-up strides',
+                main: repCount + ' reps of ' + repSec + 's @ ' + wkSpeedMph.toFixed(1) + ' mph (' + mphToPaceStr(wkSpeedMph) + '/mi) with ' + walkRestSec + 's walk/stand rest between reps',
+                cooldown: '5 min easy walk (3.2–3.5 mph) + 60s slant-board or wall calf stretch per side',
+                cue: 'Land midfoot directly under hips; focus on fast turnover rather than overstriding.'
+              });
+            }
+
             if (runsWk >= 3) {
-              sessions.push({ day: 'Session 2', type: 'Threshold', rx: '3 × ' + threshMin + ' min @ ' + wkThreshMph.toFixed(1) + ' mph (60s jog/walk rest)' });
+              sessions.push({
+                day: 'Session 2',
+                type: 'Threshold Cruise',
+                rpeTarget: 'RPE 7.5–8/10',
+                rx: '3 × ' + threshMin + ' min @ ' + wkThreshMph.toFixed(1) + ' mph (' + mphToPaceStr(wkThreshMph) + '/mi)',
+                warmup: '4 min brisk walk → 4 min easy jog @ ' + wkEasyMph.toFixed(1) + ' mph + 10 leg swings & 12 calf raises',
+                main: '3 intervals of ' + threshMin + ' min @ ' + wkThreshMph.toFixed(1) + ' mph (' + mphToPaceStr(wkThreshMph) + '/mi) with 60–75s easy walk/slow jog rest',
+                cooldown: '5 min slow walk (3.3 mph) + hip flexor & hamstring stretches',
+                cue: 'Comfortably hard effort—you can speak 2–3 words at a time without gasping.'
+              });
             }
-            sessions.push({ day: 'Session ' + (runsWk >= 3 ? '3' : '2'), type: 'Base Run', rx: longMin + ' min continuous @ ' + wkEasyMph.toFixed(1) + '–' + (wkEasyMph + 0.3).toFixed(1) + ' mph (conversational)' });
+
+            sessions.push({
+              day: 'Session ' + (runsWk >= 3 ? '3' : '2'),
+              type: 'Aerobic Base Run',
+              rpeTarget: 'RPE 6/10',
+              rx: longMin + ' min continuous @ ' + wkEasyMph.toFixed(1) + '–' + (wkEasyMph + 0.3).toFixed(1) + ' mph',
+              warmup: '4 min brisk walk (3.5–4.0 mph) + 12 bodyweight glute bridges & 8/side hip circles',
+              main: longMin + ' min continuous steady run @ ' + wkEasyMph.toFixed(1) + '–' + (wkEasyMph + 0.3).toFixed(1) + ' mph (' + mphToPaceStr(wkEasyMph) + '/mi pace) — keep HR 142–158 bpm',
+              cooldown: '4–5 min cool-down walk + 30s/side Figure-4 glute stretch & calf stretch',
+              cue: 'Resist speeding up in the first 10 min; build capillary & mitochondrial endurance.'
+            });
+
             if (runsWk >= 4) {
-              sessions.push({ day: 'Session 4', type: 'Elliptical', rx: (isDeload ? 25 : 35) + ' min low-impact flush @ 138–145 SPM (heels flat)' });
+              var ellipMainMin = isDeload ? 17 : 25;
+              sessions.push({
+                day: 'Session 4',
+                type: 'Elliptical Flush',
+                rpeTarget: 'RPE 5/10',
+                rx: (ellipMainMin + 10) + ' min Low-Impact Aerobic Flush',
+                warmup: '5 min easy spin @ Level 5–6 (120–130 SPM) + 10 Cat-Cow & 12 glute bridges',
+                main: ellipMainMin + ' min steady Zone 2 @ Level 7–9 (138–145 SPM), heels flat, light handle grip (HR 135–152 bpm)',
+                cooldown: '5 min spin down @ Level 4–5 (110–120 SPM) + 45s Child’s Pose & Figure-4 glute stretch',
+                cue: 'Zero ground impact—flushes metabolic soreness while adding aerobic volume.'
+              });
             }
+
             if (runsWk >= 5) {
-              sessions.push({ day: 'Session 5', type: 'Zone 2 Run', rx: '25 min easy aerobic run @ ' + wkEasyMph.toFixed(1) + ' mph (HR < 150 bpm)' });
+              sessions.push({
+                day: 'Session 5',
+                type: 'Zone 2 Recovery Run',
+                rpeTarget: 'RPE 5–6/10',
+                rx: '25 min Easy Zone 2 Run @ ' + wkEasyMph.toFixed(1) + ' mph',
+                warmup: '4 min brisk walk + 10 ankle circles & 10 hip hinges',
+                main: '25 min easy aerobic run @ ' + wkEasyMph.toFixed(1) + ' mph (' + mphToPaceStr(wkEasyMph) + '/mi) — strictly conversational (HR < 152 bpm)',
+                cooldown: '4 min walk + gentle quad and calf stretch',
+                cue: 'Keep effort light so you feel fresher after finishing than when you started.'
+              });
             }
+
             if (runsWk >= 6) {
-              sessions.push({ day: 'Session 6', type: 'Strides + Easy', rx: '20 min easy jog + 4 × 20s relaxed strides @ ' + wkGoalMph.toFixed(1) + ' mph' });
+              sessions.push({
+                day: 'Session 6',
+                type: 'Easy Run + Strides',
+                rpeTarget: 'RPE 6/10',
+                rx: '20 min Easy Jog + 4 × 20s Goal-Pace Strides',
+                warmup: '3 min brisk walk + dynamic leg swings',
+                main: '20 min easy jog @ ' + wkEasyMph.toFixed(1) + ' mph, then 4 × 20s smooth accelerations @ ' + wkGoalMph.toFixed(1) + ' mph (40s walk rest)',
+                cooldown: '4 min walk + calf & hip mobility',
+                cue: 'Strides are smooth form drills—focus on tall posture and effortless speed.'
+              });
             }
           }
 
@@ -2156,11 +2263,27 @@
           var sHtml = '';
           for (var s = 0; s < wk.sessions.length; s++) {
             var sess = wk.sessions[s];
-            sHtml += '<div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5 text-xs">' +
-              '<div class="mb-0.5 flex items-center justify-between">' +
+            sHtml += '<div class="rounded-xl border border-slate-800 bg-slate-900/90 p-3 text-xs">' +
+              '<div class="mb-1.5 flex items-center justify-between gap-2 border-b border-slate-800/80 pb-1.5">' +
                 '<span class="mono text-[10px] font-bold uppercase text-teal-300">' + sess.day + ' • ' + sess.type + '</span>' +
+                '<span class="mono rounded bg-slate-950 px-1.5 py-0.5 text-[10px] font-semibold text-amber-300">' + (sess.rpeTarget || 'RPE 7/10') + '</span>' +
               '</div>' +
-              '<p class="text-slate-200">' + sess.rx + '</p>' +
+              '<strong class="mb-2 block text-xs text-white">' + sess.rx + '</strong>' +
+              '<div class="space-y-1.5 text-[11px] leading-relaxed">' +
+                '<div class="rounded-lg bg-slate-950/80 px-2.5 py-1.5">' +
+                  '<span class="mono font-bold text-teal-300">Warm-Up: </span>' +
+                  '<span class="text-slate-300">' + (sess.warmup || '5 min brisk walk + easy jog & dynamic mobility') + '</span>' +
+                '</div>' +
+                '<div class="rounded-lg bg-slate-950/80 px-2.5 py-1.5">' +
+                  '<span class="mono font-bold text-amber-300">Main Set: </span>' +
+                  '<span class="text-slate-200">' + (sess.main || sess.rx) + '</span>' +
+                '</div>' +
+                '<div class="rounded-lg bg-slate-950/80 px-2.5 py-1.5">' +
+                  '<span class="mono font-bold text-indigo-300">Cool-Down: </span>' +
+                  '<span class="text-slate-300">' + (sess.cooldown || '5 min easy walk + calf & glute stretches') + '</span>' +
+                '</div>' +
+              '</div>' +
+              (sess.cue ? '<p class="mt-2 border-t border-slate-800/70 pt-1.5 text-[10px] italic text-slate-400">Form Cue: ' + sess.cue + '</p>' : '') +
             '</div>';
           }
 
