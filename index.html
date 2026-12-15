@@ -23,7 +23,7 @@
     .px-4 { padding-left: 1rem; padding-right: 1rem; }
     .py-3\.5 { padding-top: 0.875rem; padding-bottom: 0.875rem; }
     .p-4 { padding: 1rem; }
-    .p-5 { padding: 1.25rem; }
+    .p-5 { padding-left: 1.25rem; padding-right: 1.25rem; padding-top: 1.25rem; padding-bottom: 1.25rem; }
     .pt-6 { padding-top: 1.5rem; }
     .space-y-6 > * + * { margin-top: 1.5rem; }
     .space-y-3\.5 > * + * { margin-top: 0.875rem; }
@@ -140,7 +140,6 @@
       background: linear-gradient(135deg, var(--accent-1), var(--accent-2)) !important;
       color: var(--accent-text) !important;
     }
-    /* Soften remaining hardcoded emerald/amber/rose utility pills so nothing looks neon */
     .bg-emerald-500\/15, .bg-amber-500\/15, .bg-amber-500\/10, .bg-rose-500\/15, .bg-rose-500\/10, .bg-indigo-500\/15, .bg-indigo-500\/20 {
       background-color: var(--accent-soft) !important;
     }
@@ -254,7 +253,6 @@
         </div>
       </div>
 
-      <!-- Two-Row Effective Categorization Filters -->
       <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
         <div class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs">
           <span class="px-2 text-[10px] font-bold uppercase text-slate-500">Base:</span>
@@ -483,14 +481,14 @@
       <div class="space-y-6 lg:col-span-5">
 
         <!-- Workout Logger / Editor Card -->
-        <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+        <div id="workoutLoggerCard" class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
           <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="flex items-center gap-2 text-sm font-bold text-white">
                 <span class="h-2.5 w-2.5 rounded-full bg-teal-400"></span>
                 1. Log or Edit Workout Session
               </h2>
-              <p class="mt-0.5 text-xs text-slate-400">Record date, time of day, difficulty (RPE), and soreness</p>
+              <p class="mt-0.5 text-xs text-slate-400">Record speed reps, stats, difficulty (RPE), and soreness</p>
             </div>
             <div class="flex items-center gap-1.5">
               <span id="loggedCountBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-teal-300">4 Runs</span>
@@ -503,7 +501,7 @@
           <div id="workoutLoggerBody" class="mt-4 border-t border-slate-800 pt-3">
           <div id="editingBanner" class="mb-3 hidden items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200">
             <span id="editingBannerText">Editing Workout</span>
-            <button id="cancelEditBtn" type="button" class="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-slate-800">Cancel</button>
+            <button id="cancelEditBtn" type="button" class="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-slate-800">Cancel Edit</button>
           </div>
 
           <!-- Workout Type Tabs -->
@@ -512,6 +510,12 @@
             <button type="button" data-log-type="threshold" class="log-type-tab rounded-lg py-1.5 text-xs font-bold text-slate-400 transition hover:text-white">Threshold</button>
             <button type="button" data-log-type="base" class="log-type-tab rounded-lg py-1.5 text-xs font-bold text-slate-400 transition hover:text-white">Base Run</button>
             <button type="button" data-log-type="elliptical" class="log-type-tab rounded-lg py-1.5 text-xs font-bold text-slate-400 transition hover:text-white">Elliptical</button>
+          </div>
+
+          <!-- Session Title (Optional / Auto-Filled) -->
+          <div class="mb-3">
+            <label for="logTitleInput" class="mb-1 block text-[11px] font-medium text-slate-400">Session Title (optional — auto-fills if blank)</label>
+            <input id="logTitleInput" type="text" placeholder="e.g., Week 2, Day 1 — Speed & VO2 Max Intervals" class="w-full rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none" />
           </div>
 
           <!-- Date, Time of Day, Incline -->
@@ -580,10 +584,23 @@
           <!-- Panel A: Speed Intervals -->
           <div id="logPanelSpeed">
             <div class="mb-1.5 flex items-center justify-between text-xs text-slate-400">
-              <span>Intervals (MPH &amp; Seconds):</span>
+              <span>Speed Reps (MPH &amp; Seconds):</span>
               <span id="intervalSummaryBadge" class="mono font-bold text-teal-300">0.65 mi • 9.15 mph</span>
             </div>
-            <div class="max-h-48 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-1.5">
+
+            <!-- Quick-Fill Uniform Reps Helper -->
+            <div class="mb-2 flex flex-wrap items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950/90 p-2 text-[11px]">
+              <span class="font-semibold text-slate-400">Quick-Fill:</span>
+              <input id="quickRepCountInput" type="number" min="1" max="15" value="6" aria-label="Number of reps" class="mono w-12 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-xs font-bold text-white" />
+              <span class="text-slate-500">×</span>
+              <input id="quickRepMphInput" type="number" step="0.1" min="5.0" max="15.0" value="9.2" aria-label="Quick-fill MPH" class="mono w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-xs font-bold text-white" />
+              <span class="text-slate-500">mph @</span>
+              <input id="quickRepSecInput" type="number" step="5" min="10" max="300" value="45" aria-label="Quick-fill Seconds" class="mono w-14 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-center text-xs font-bold text-white" />
+              <span class="text-slate-500">s</span>
+              <button id="applyQuickRepsBtn" type="button" class="ml-auto rounded-lg border border-teal-500/40 bg-teal-500/15 px-2.5 py-1 font-bold text-teal-300 hover:brightness-110">Apply</button>
+            </div>
+
+            <div class="max-h-56 overflow-y-auto rounded-xl border border-slate-800 bg-slate-950 px-2.5 py-1.5">
               <table class="w-full text-left text-xs">
                 <thead>
                   <tr class="border-b border-slate-800 text-[10px] uppercase text-slate-400">
@@ -591,6 +608,7 @@
                     <th class="py-1.5">MPH</th>
                     <th class="py-1.5">Sec</th>
                     <th class="py-1.5 text-right">Dist / Pace</th>
+                    <th class="py-1.5 text-right">Row</th>
                   </tr>
                 </thead>
                 <tbody id="repsTableBody"></tbody>
@@ -607,7 +625,10 @@
 
           <!-- Panel B: Threshold -->
           <div id="logPanelThreshold" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
-            <p class="mb-2 text-xs font-semibold text-indigo-300">Lactate Threshold Cruise Intervals</p>
+            <div class="mb-2 flex items-center justify-between">
+              <p class="text-xs font-semibold text-indigo-300">Lactate Threshold Cruise Intervals</p>
+              <span id="threshSummaryBadge" class="mono text-[11px] font-bold text-teal-300">1.11 mi • 8:06/mi</span>
+            </div>
             <div class="grid grid-cols-3 gap-2">
               <div>
                 <label for="threshRepsInput" class="mb-1 block text-[10px] text-slate-400">Intervals</label>
@@ -628,10 +649,7 @@
           <div id="logPanelBase" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3">
             <div class="mb-2 flex items-center justify-between">
               <span class="text-xs font-semibold text-emerald-300">Continuous Run / Time Trial</span>
-              <label class="flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
-                <input id="baseMaxEffortCheck" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-teal-400" />
-                Max / Hard Effort
-              </label>
+              <span id="baseSummaryBadge" class="mono text-[11px] font-bold text-teal-300">6.00 mph • 10:00/mi</span>
             </div>
             <div class="grid grid-cols-3 gap-2">
               <div>
@@ -647,6 +665,10 @@
                 <input id="baseSecInput" type="number" min="0" max="59" value="0" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-bold text-white" />
               </div>
             </div>
+            <label class="mt-2.5 flex cursor-pointer items-center gap-1.5 text-xs text-slate-300">
+              <input id="baseMaxEffortCheck" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-teal-400" />
+              Max / Hard Effort (counts at 100% VDOT effort)
+            </label>
           </div>
 
           <!-- Panel D: Elliptical -->
@@ -685,7 +707,7 @@
                 <span class="h-2.5 w-2.5 rounded-full bg-indigo-400"></span>
                 2. Logged Workout History
               </h2>
-              <p class="mt-0.5 text-xs text-slate-400">Click Edit to modify any run's date, time, difficulty, or soreness</p>
+              <p class="mt-0.5 text-xs text-slate-400">Click Edit to modify any run's reps, stats, date, or soreness</p>
             </div>
             <div class="flex items-center gap-1.5">
               <span id="avgSorenessBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-rose-300">Soreness: 4.3/10</span>
@@ -881,7 +903,6 @@
         </div>
 
         <div id="strengthConfigBody" class="mt-4 border-t border-slate-800 pt-3.5">
-        <!-- 4 Core Controls: Lift Days/Wk, Exercises/Session, Training Focus, Auto-Sync Run Pairing -->
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
             <div class="mb-2 flex items-center justify-between text-xs">
@@ -977,7 +998,6 @@
           </div>
 
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Split Selector Pills -->
             <div id="strengthSplitTabs" class="flex flex-wrap gap-1.5"></div>
             <button type="button" data-collapse-target="strengthRoutinesBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">
               Collapse
@@ -986,7 +1006,6 @@
         </div>
 
         <div id="strengthRoutinesBody" class="mt-3.5 border-t border-slate-800 pt-3">
-          <!-- Split-Specific Strength Warm-Up Card -->
           <div class="mb-4 rounded-xl border border-indigo-500/30 bg-slate-950 p-3.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2">
@@ -1009,7 +1028,6 @@
             </div>
           </div>
 
-          <!-- Add Custom Exercise to Active Split -->
           <div class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/90 p-3">
             <input id="newExerciseNameInput" type="text" placeholder="Add exercise (e.g., Bulgarian Split Squat, Cable Row)..." class="min-w-[220px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none" />
             <input id="newExerciseAltInput" type="text" placeholder="Optional swap if not working (e.g., Step-Ups)..." class="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none" />
@@ -1018,7 +1036,6 @@
             </button>
           </div>
 
-          <!-- Exercise List for Selected Split -->
           <div id="strengthExercisesContainer" class="space-y-2.5"></div>
         </div>
       </section>
@@ -1073,49 +1090,41 @@
       ];
 
       var HOLIDAY_THEMES = [
-        // Christmas (5)
         { id: 'hol-xmas-1', name: 'Christmas Evergreen', mode: 'dark', category: 'holiday', style: 'strong', page: '#071710', header: 'rgba(7,23,16,0.96)', card: '#0e291d', alt: '#153b2a', input: '#040f0a', border: '#21543d', bInput: '#2f7556', text: '#f4faf6', sec: '#cbe3d4', muted: '#85ad96', a1: '#34d399', a2: '#f87171', aText: '#05140d', goal: '#fbbf24', grid: '#143828' },
         { id: 'hol-xmas-2', name: 'Christmas Hearth', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#1c0b0e', header: 'rgba(28,11,14,0.96)', card: '#2b1116', alt: '#3b181f', input: '#120709', border: '#54242d', bInput: '#753340', text: '#fdf4f5', sec: '#ebd0d4', muted: '#b58890', a1: '#f87171', a2: '#34d399', aText: '#1c0b0e', goal: '#fbbf24', grid: '#36161c' },
         { id: 'hol-xmas-3', name: 'Christmas Snowfall', mode: 'light', category: 'holiday', style: 'soft', page: '#f4f8f6', header: 'rgba(244,248,246,0.96)', card: '#ffffff', alt: '#e6f0ec', input: '#f4f8f6', border: '#c5dbd2', bInput: '#94baab', text: '#112920', sec: '#294d3f', muted: '#587d6f', a1: '#15803d', a2: '#b91c1c', aText: '#ffffff', goal: '#b45309', grid: '#dcebe5' },
         { id: 'hol-xmas-4', name: 'Christmas Pine & Gold', mode: 'mid', category: 'holiday', style: 'calm', page: '#2d4239', header: 'rgba(45,66,57,0.96)', card: '#385247', alt: '#446356', input: '#22332c', border: '#577d6d', bInput: '#6e9987', text: '#f5faf7', sec: '#dcebe3', muted: '#bad1c5', a1: '#fbbf24', a2: '#86efac', aText: '#1c2923', goal: '#fde047', grid: '#3f5c50' },
         { id: 'hol-xmas-5', name: 'Christmas Candy Cane', mode: 'light', category: 'holiday', style: 'vibrant', page: '#fdf6f6', header: 'rgba(253,246,246,0.96)', card: '#ffffff', alt: '#f7e6e6', input: '#fdf6f6', border: '#e6c5c5', bInput: '#c79595', text: '#2e1212', sec: '#572828', muted: '#8a5454', a1: '#dc2626', a2: '#16a34a', aText: '#ffffff', goal: '#d97706', grid: '#f2dede' },
-        // Halloween (5)
         { id: 'hol-hal-1', name: 'Halloween Pumpkin', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#140e08', header: 'rgba(20,14,8,0.96)', card: '#21170e', alt: '#302215', input: '#0d0905', border: '#473320', bInput: '#664a2e', text: '#fdf8f3', sec: '#e8d8c8', muted: '#ad9680', a1: '#fb923c', a2: '#a3e635', aText: '#140e08', goal: '#fb923c', grid: '#2b1e12' },
         { id: 'hol-hal-2', name: 'Halloween Midnight', mode: 'dark', category: 'holiday', style: 'strong', page: '#09080c', header: 'rgba(9,8,12,0.96)', card: '#14121a', alt: '#1f1c29', input: '#050408', border: '#312c40', bInput: '#47405c', text: '#f8f7fc', sec: '#d6d2e6', muted: '#928ca8', a1: '#f97316', a2: '#c084fc', aText: '#09080c', goal: '#fb923c', grid: '#1c1924' },
         { id: 'hol-hal-3', name: 'Halloween Autumn Fog', mode: 'mid', category: 'holiday', style: 'calm', page: '#3d3633', header: 'rgba(61,54,51,0.96)', card: '#4d4440', alt: '#5c524d', input: '#2e2926', border: '#736660', bInput: '#8c7d76', text: '#faf6f5', sec: '#e8dfdc', muted: '#ccc0bc', a1: '#fdba74', a2: '#bef264', aText: '#26211f', goal: '#fed7aa', grid: '#544b47' },
         { id: 'hol-hal-4', name: 'Halloween Harvest', mode: 'light', category: 'holiday', style: 'strong', page: '#faf5ef', header: 'rgba(250,245,239,0.96)', card: '#ffffff', alt: '#f2e6d8', input: '#faf5ef', border: '#e0ccb4', bInput: '#bf9f7c', text: '#291a0c', sec: '#4d3319', muted: '#7d5c3b', a1: '#ea580c', a2: '#4d7c0f', aText: '#ffffff', goal: '#c2410c', grid: '#ebdcca' },
         { id: 'hol-hal-5', name: 'Halloween Slime', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#0b120a', header: 'rgba(11,18,10,0.96)', card: '#142112', alt: '#1e301b', input: '#070c06', border: '#2d4729', bInput: '#41663b', text: '#f4faf3', sec: '#cde3ca', muted: '#88a884', a1: '#a3e635', a2: '#fb923c', aText: '#0b120a', goal: '#bef264', grid: '#1a2b18' },
-        // Thanksgiving (5)
         { id: 'hol-thx-1', name: 'Thanksgiving Amber', mode: 'dark', category: 'holiday', style: 'calm', page: '#1a120b', header: 'rgba(26,18,11,0.96)', card: '#291c11', alt: '#382718', input: '#120c07', border: '#523923', bInput: '#735032', text: '#fbf6f0', sec: '#e6d6c3', muted: '#ab947b', a1: '#f59e0b', a2: '#d97706', aText: '#1a120b', goal: '#fbbf24', grid: '#332316' },
         { id: 'hol-thx-2', name: 'Thanksgiving Maple', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#1c0f0a', header: 'rgba(28,15,10,0.96)', card: '#2b1710', alt: '#3b2016', input: '#120906', border: '#542e20', bInput: '#75412d', text: '#fcf5f2', sec: '#e8d2c8', muted: '#b08e80', a1: '#fb923c', a2: '#eab308', aText: '#1c0f0a', goal: '#facc15', grid: '#361d14' },
         { id: 'hol-thx-3', name: 'Thanksgiving Sage', mode: 'mid', category: 'holiday', style: 'calm', page: '#453e35', header: 'rgba(69,62,53,0.96)', card: '#544c41', alt: '#635a4d', input: '#363029', border: '#7a6f60', bInput: '#948775', text: '#faf7f2', sec: '#e8e0d5', muted: '#cfc3b4', a1: '#fcd34d', a2: '#a7f3d0', aText: '#29241e', goal: '#fde68a', grid: '#5c5347' },
         { id: 'hol-thx-4', name: 'Thanksgiving Linen', mode: 'light', category: 'holiday', style: 'soft', page: '#faf6ee', header: 'rgba(250,246,238,0.96)', card: '#ffffff', alt: '#f2ead9', input: '#faf6ee', border: '#dfd2b8', bInput: '#bda984', text: '#2b2112', sec: '#4f3e24', muted: '#806947', a1: '#b45309', a2: '#4d7c0f', aText: '#ffffff', goal: '#92400e', grid: '#ebe0ca' },
         { id: 'hol-thx-5', name: 'Thanksgiving Spiced', mode: 'light', category: 'holiday', style: 'strong', page: '#f7f1e8', header: 'rgba(247,241,232,0.96)', card: '#fffdf9', alt: '#ede2d1', input: '#f7f1e8', border: '#d9c6ab', bInput: '#b59a74', text: '#26180a', sec: '#4a3118', muted: '#7a5838', a1: '#c2410c', a2: '#a16207', aText: '#ffffff', goal: '#9a3412', grid: '#e6d8c3' },
-        // New Year's Eve (5)
         { id: 'hol-nye-1', name: 'NYE Champagne Gold', mode: 'dark', category: 'holiday', style: 'strong', page: '#09090b', header: 'rgba(9,9,11,0.96)', card: '#141417', alt: '#1f1f24', input: '#050507', border: '#32323a', bInput: '#4a4a57', text: '#fafafa', sec: '#e4e4e7', muted: '#a1a1aa', a1: '#facc15', a2: '#e2e8f0', aText: '#09090b', goal: '#fde047', grid: '#1c1c21' },
         { id: 'hol-nye-2', name: 'NYE Midnight Spark', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#090d1a', header: 'rgba(9,13,26,0.96)', card: '#111830', alt: '#1a2547', input: '#050812', border: '#273769', bInput: '#384e91', text: '#f4f7ff', sec: '#cbd6f5', muted: '#8496c9', a1: '#38bdf8', a2: '#facc15', aText: '#090d1a', goal: '#fde047', grid: '#172140' },
         { id: 'hol-nye-3', name: 'NYE Silver Toast', mode: 'mid', category: 'holiday', style: 'calm', page: '#383b42', header: 'rgba(56,59,66,0.96)', card: '#464a52', alt: '#545963', input: '#2b2d33', border: '#696f7a', bInput: '#828996', text: '#f8f9fa', sec: '#e1e4e8', muted: '#c4c9d1', a1: '#fde047', a2: '#bae6fd', aText: '#1f2124', goal: '#fef08a', grid: '#4e525c' },
         { id: 'hol-nye-4', name: 'NYE Ivory & Brass', mode: 'light', category: 'holiday', style: 'soft', page: '#faf9f5', header: 'rgba(250,249,245,0.96)', card: '#ffffff', alt: '#f2efe4', input: '#faf9f5', border: '#ded8c5', bInput: '#bab093', text: '#1f1d16', sec: '#403c2e', muted: '#706a54', a1: '#a16207', a2: '#334155', aText: '#ffffff', goal: '#854d0e', grid: '#ebe6d5' },
         { id: 'hol-nye-5', name: 'NYE Tuxedo Crisp', mode: 'light', category: 'holiday', style: 'strong', page: '#f4f5f7', header: 'rgba(244,245,247,0.96)', card: '#ffffff', alt: '#e6e8ed', input: '#f4f5f7', border: '#c8cdd6', bInput: '#979fab', text: '#111317', sec: '#2c313a', muted: '#5a6270', a1: '#1e293b', a2: '#ca8a04', aText: '#ffffff', goal: '#a16207', grid: '#dce0e6' },
-        // Valentine's Day (5)
         { id: 'hol-val-1', name: 'Valentine Velvet', mode: 'dark', category: 'holiday', style: 'calm', page: '#170d12', header: 'rgba(23,13,18,0.96)', card: '#24141c', alt: '#331c28', input: '#0f080c', border: '#4a293a', bInput: '#693b52', text: '#fcf5f8', sec: '#e6cfd9', muted: '#ad8999', a1: '#f472b6', a2: '#fda4af', aText: '#170d12', goal: '#fbcfe8', grid: '#2e1924' },
         { id: 'hol-val-2', name: 'Valentine Soft Blush', mode: 'light', category: 'holiday', style: 'soft', page: '#fdf5f7', header: 'rgba(253,245,247,0.96)', card: '#ffffff', alt: '#f7e6eb', input: '#fdf5f7', border: '#e6c5cf', bInput: '#c795a4', text: '#2e121b', sec: '#542635', muted: '#875062', a1: '#db2777', a2: '#e11d48', aText: '#ffffff', goal: '#be185d', grid: '#f2dce2' },
         { id: 'hol-val-3', name: 'Valentine Dusty Rose', mode: 'mid', category: 'holiday', style: 'calm', page: '#47363d', header: 'rgba(71,54,61,0.96)', card: '#57424b', alt: '#664e58', input: '#382b30', border: '#7d606c', bInput: '#967583', text: '#faf5f7', sec: '#e8dce1', muted: '#d1bfc6', a1: '#fbcfe8', a2: '#fecdd3', aText: '#2b1f24', goal: '#fce7f3', grid: '#5e4851' },
         { id: 'hol-val-4', name: 'Valentine Cocoa', mode: 'dark', category: 'holiday', style: 'soft', page: '#171011', header: 'rgba(23,16,17,0.96)', card: '#24191b', alt: '#332326', input: '#0f0a0b', border: '#4a3337', bInput: '#69494e', text: '#faf5f6', sec: '#e3d3d6', muted: '#a89195', a1: '#fda4af', a2: '#fde68a', aText: '#171011', goal: '#fecdd3', grid: '#2e2022' },
         { id: 'hol-val-5', name: 'Valentine Cream', mode: 'light', category: 'holiday', style: 'calm', page: '#faf4f2', header: 'rgba(250,244,242,0.96)', card: '#ffffff', alt: '#f2e4e1', input: '#faf4f2', border: '#e0c8c3', bInput: '#bf9b93', text: '#2b1916', sec: '#4f312c', muted: '#805a53', a1: '#be123c', a2: '#b45309', aText: '#ffffff', goal: '#9f1239', grid: '#ebdad6' },
-        // St. Patrick's Day (5)
         { id: 'hol-stp-1', name: 'St. Paddy Emerald', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#06170e', header: 'rgba(6,23,14,0.96)', card: '#0c2919', alt: '#133b25', input: '#030f09', border: '#1d5436', bInput: '#2a754c', text: '#f2fbf6', sec: '#c5e6d3', muted: '#7db093', a1: '#10b981', a2: '#facc15', aText: '#06170e', goal: '#fde047', grid: '#123823' },
         { id: 'hol-stp-2', name: 'St. Paddy Clover', mode: 'light', category: 'holiday', style: 'strong', page: '#effaf3', header: 'rgba(239,250,243,0.96)', card: '#ffffff', alt: '#dcf2e4', input: '#effaf3', border: '#b8e0c7', bInput: '#86bf9b', text: '#0d2b18', sec: '#224d32', muted: '#4e7d60', a1: '#059669', a2: '#ca8a04', aText: '#ffffff', goal: '#047857', grid: '#cfead9' },
         { id: 'hol-stp-3', name: 'St. Paddy Moss', mode: 'mid', category: 'holiday', style: 'calm', page: '#2e4738', header: 'rgba(46,71,56,0.96)', card: '#395745', alt: '#456953', input: '#23382c', border: '#588269', bInput: '#6e9c80', text: '#f4faf6', sec: '#d8ebe0', muted: '#b8d4c3', a1: '#6ee7b7', a2: '#fde047', aText: '#1a2b21', goal: '#fef08a', grid: '#41634e' },
         { id: 'hol-stp-4', name: 'St. Paddy Shamrock', mode: 'light', category: 'holiday', style: 'soft', page: '#f4faf6', header: 'rgba(244,250,246,0.96)', card: '#ffffff', alt: '#e5f2ea', input: '#f4faf6', border: '#c5e0cf', bInput: '#94bf9f', text: '#142b1c', sec: '#2d4f3a', muted: '#5a8068', a1: '#16a34a', a2: '#eab308', aText: '#ffffff', goal: '#15803d', grid: '#d9ebe0' },
         { id: 'hol-stp-5', name: 'St. Paddy Pot of Gold', mode: 'dark', category: 'holiday', style: 'strong', page: '#0b140d', header: 'rgba(11,20,13,0.96)', card: '#142418', alt: '#1e3624', input: '#070d08', border: '#2d4f36', bInput: '#40704d', text: '#f5faf6', sec: '#cee3d3', muted: '#89a891', a1: '#facc15', a2: '#34d399', aText: '#0b140d', goal: '#fde047', grid: '#1a2e1f' },
-        // Easter / Spring (5)
         { id: 'hol-eas-1', name: 'Easter Meadow Mint', mode: 'light', category: 'holiday', style: 'soft', page: '#f2faf7', header: 'rgba(242,250,247,0.96)', card: '#ffffff', alt: '#e2f2ec', input: '#f2faf7', border: '#c2e0d5', bInput: '#91bfb0', text: '#132b23', sec: '#2b4f43', muted: '#588072', a1: '#0d9488', a2: '#eab308', aText: '#ffffff', goal: '#ca8a04', grid: '#d6ebe3' },
         { id: 'hol-eas-2', name: 'Easter Buttercup', mode: 'light', category: 'holiday', style: 'vibrant', page: '#fdfbf2', header: 'rgba(253,251,242,0.96)', card: '#ffffff', alt: '#f7f1d9', input: '#fdfbf2', border: '#e6dbb5', bInput: '#c7b781', text: '#2b250e', sec: '#4f4520', muted: '#807346', a1: '#ca8a04', a2: '#0284c7', aText: '#ffffff', goal: '#a16207', grid: '#f0e8cb' },
         { id: 'hol-eas-3', name: 'Easter Robin Egg', mode: 'light', category: 'holiday', style: 'calm', page: '#eff8fa', header: 'rgba(239,248,250,0.96)', card: '#ffffff', alt: '#deeff2', input: '#eff8fa', border: '#bddbe0', bInput: '#8cb8bf', text: '#10282b', sec: '#26494f', muted: '#527880', a1: '#0891b2', a2: '#65a30d', aText: '#ffffff', goal: '#0e7490', grid: '#d1e7eb' },
         { id: 'hol-eas-4', name: 'Easter Spring Dusk', mode: 'mid', category: 'holiday', style: 'soft', page: '#3a4745', header: 'rgba(58,71,69,0.96)', card: '#475754', alt: '#556663', input: '#2d3836', border: '#6b807c', bInput: '#849995', text: '#f5faf9', sec: '#dcebe8', muted: '#bdd4cf', a1: '#99f6e4', a2: '#fef08a', aText: '#1d2625', goal: '#fef9c3', grid: '#4f615e' },
         { id: 'hol-eas-5', name: 'Easter Twilight', mode: 'dark', category: 'holiday', style: 'soft', page: '#101417', header: 'rgba(16,20,23,0.96)', card: '#192024', alt: '#242d33', input: '#0a0d0f', border: '#35424a', bInput: '#4c5e69', text: '#f5f8fa', sec: '#d3dde3', muted: '#8f9ea8', a1: '#67e8f9', a2: '#fde047', aText: '#101417', goal: '#fef08a', grid: '#20292e' },
-        // 4th of July (5)
         { id: 'hol-jul-1', name: '4th of July Navy', mode: 'dark', category: 'holiday', style: 'strong', page: '#070e1c', header: 'rgba(7,14,28,0.96)', card: '#0e1b36', alt: '#16294f', input: '#040912', border: '#223d73', bInput: '#3257a1', text: '#f5f8ff', sec: '#c9d7f5', muted: '#8098c9', a1: '#60a5fa', a2: '#f87171', aText: '#070e1c', goal: '#93c5fd', grid: '#15274a' },
         { id: 'hol-jul-2', name: '4th of July Sparkler', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#0a101f', header: 'rgba(10,16,31,0.96)', card: '#131e38', alt: '#1d2d52', input: '#060a14', border: '#2c4375', bInput: '#405fa3', text: '#f7f9ff', sec: '#cedaf5', muted: '#879cc9', a1: '#38bdf8', a2: '#fb7185', aText: '#0a101f', goal: '#fde047', grid: '#1a284a' },
         { id: 'hol-jul-3', name: '4th of July Coastal', mode: 'light', category: 'holiday', style: 'strong', page: '#f2f5fa', header: 'rgba(242,245,250,0.96)', card: '#ffffff', alt: '#e1e8f5', input: '#f2f5fa', border: '#c0cde3', bInput: '#8fa3c4', text: '#0f1c33', sec: '#253a5e', muted: '#526991', a1: '#1d4ed8', a2: '#dc2626', aText: '#ffffff', goal: '#1e40af', grid: '#d5dfed' },
@@ -1793,12 +1802,12 @@
           var incMult = 1 + ((w.incline || 0) * 0.015);
           var rpeAdj = w.rpe ? (1 + (9 - w.rpe) * 0.006) : 1.0;
 
-          if (w.type === 'speed' && w.reps && w.reps.length) {
+          if (w.type === 'speed' && Array.isArray(w.reps) && w.reps.length) {
             var totalSec = 0;
             var totalMi = 0;
             for (var r = 0; r < w.reps.length; r++) {
-              totalSec += w.reps[r].sec;
-              totalMi += w.reps[r].mph * (w.reps[r].sec / 3600);
+              totalSec += Number(w.reps[r].sec) || 0;
+              totalMi += (Number(w.reps[r].mph) || 0) * ((Number(w.reps[r].sec) || 0) / 3600);
             }
             if (totalSec > 0 && totalMi > 0) {
               var avgMph = totalMi / (totalSec / 3600);
@@ -1806,13 +1815,14 @@
               speedVdots.push(calculateVDOT(1609.344, eq1MiMins) * incMult);
             }
           } else if (w.type === 'threshold') {
-            var tTotalMin = (w.reps || 3) * (w.minPerRep || 3);
-            var tMph = w.speedMph || 7.4;
+            var repCountNum = Array.isArray(w.reps) ? w.reps.length : (Number(w.reps) || 3);
+            var tTotalMin = repCountNum * (Number(w.minPerRep) || 3);
+            var tMph = Number(w.speedMph) || 7.4;
             var tDistMi = tMph * (tTotalMin / 60);
             threshVdots.push(calculateVDOT(tDistMi * 1609.344, tTotalMin * 1.03) * incMult);
           } else if (w.type === 'base') {
-            var bDist = w.dist || 2.0;
-            var bMin = (w.totalSec || 1200) / 60;
+            var bDist = Number(w.dist) || 2.0;
+            var bMin = (Number(w.totalSec) || 1200) / 60;
             var effortFactor = w.isMaxEffort ? 1.0 : 0.90;
             baseVdots.push(calculateVDOT(bDist * 1609.344, bMin * effortFactor) * incMult * rpeAdj);
           } else if (w.type === 'elliptical') {
@@ -2078,28 +2088,73 @@
         };
       }
 
+      function updateIntervalSummaryOnly() {
+        var totalSec = 0;
+        var totalMi = 0;
+        var rows = byId('repsTableBody') ? byId('repsTableBody').querySelectorAll('tr') : [];
+        for (var i = 0; i < state.draftReps.length; i++) {
+          var rep = state.draftReps[i];
+          var mphVal = Number(rep.mph) || 0;
+          var secVal = Number(rep.sec) || 0;
+          var distMi = mphVal * (secVal / 3600);
+          totalSec += secVal;
+          totalMi += distMi;
+          if (rows[i]) {
+            var distCell = rows[i].querySelector('[data-rep-dist]');
+            if (distCell) {
+              distCell.innerHTML = distMi.toFixed(3) + ' mi <span class="text-slate-500">(' + mphToPaceStr(mphVal) + ')</span>';
+            }
+          }
+        }
+        var avgMph = totalSec > 0 ? totalMi / (totalSec / 3600) : 0;
+        var badge = byId('intervalSummaryBadge');
+        var timeEl = byId('totalIntervalTime');
+        if (badge) badge.textContent = totalMi.toFixed(2) + ' mi • ' + avgMph.toFixed(2) + ' mph';
+        if (timeEl) timeEl.textContent = formatTime(totalSec);
+      }
+
+      function updateOtherPanelSummaries() {
+        var tReps = Math.max(1, parseInt(byId('threshRepsInput').value, 10) || 1);
+        var tMin = Math.max(0.25, parseFloat(byId('threshMinInput').value) || 3);
+        var tSpeed = Math.max(1, parseFloat(byId('threshSpeedInput').value) || 7.4);
+        var tDist = tSpeed * ((tReps * tMin) / 60);
+        var tBadge = byId('threshSummaryBadge');
+        if (tBadge) tBadge.textContent = tDist.toFixed(2) + ' mi • ' + mphToPaceStr(tSpeed) + '/mi';
+
+        var bDist = Math.max(0.05, parseFloat(byId('baseDistInput').value) || 2.5);
+        var bMin = Math.max(0, parseInt(byId('baseMinInput').value, 10) || 0);
+        var bSec = Math.max(0, Math.min(59, parseInt(byId('baseSecInput').value, 10) || 0));
+        var totalB = Math.max(1, bMin * 60 + bSec);
+        var bMph = bDist / (totalB / 3600);
+        var bBadge = byId('baseSummaryBadge');
+        if (bBadge) bBadge.textContent = bMph.toFixed(2) + ' mph • ' + mphToPaceStr(bMph) + '/mi';
+      }
+
       function renderRepsTable() {
         var tbody = byId('repsTableBody');
         if (!tbody) return;
+        if (!Array.isArray(state.draftReps) || !state.draftReps.length) {
+          state.draftReps = [{ mph: 9.0, sec: 45 }];
+        }
         var html = '';
-        var totalSec = 0;
-        var totalMi = 0;
         for (var i = 0; i < state.draftReps.length; i++) {
           var rep = state.draftReps[i];
-          var distMi = rep.mph * (rep.sec / 3600);
-          totalSec += rep.sec;
-          totalMi += distMi;
+          var mphVal = Number(rep.mph) || 0;
+          var secVal = Number(rep.sec) || 0;
+          var distMi = mphVal * (secVal / 3600);
           html += '<tr class="border-b border-slate-800/60">' +
             '<td class="mono py-1.5 font-bold text-slate-400">#' + (i + 1) + '</td>' +
-            '<td class="py-1.5"><input type="number" step="0.1" min="5.0" max="15.0" data-rep-idx="' + i + '" data-field="mph" value="' + rep.mph.toFixed(1) + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
-            '<td class="py-1.5"><input type="number" step="5" min="10" max="300" data-rep-idx="' + i + '" data-field="sec" value="' + rep.sec + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
-            '<td class="mono py-1.5 text-right text-[11px] text-slate-300">' + distMi.toFixed(3) + ' mi <span class="text-slate-500">(' + mphToPaceStr(rep.mph) + ')</span></td>' +
+            '<td class="py-1.5"><input type="number" step="0.1" min="3.0" max="18.0" data-rep-idx="' + i + '" data-field="mph" value="' + mphVal + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
+            '<td class="py-1.5"><input type="number" step="1" min="5" max="600" data-rep-idx="' + i + '" data-field="sec" value="' + secVal + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
+            '<td data-rep-dist="1" class="mono py-1.5 text-right text-[11px] text-slate-300">' + distMi.toFixed(3) + ' mi <span class="text-slate-500">(' + mphToPaceStr(mphVal) + ')</span></td>' +
+            '<td class="py-1.5 text-right whitespace-nowrap">' +
+              '<button type="button" data-dup-rep="' + i + '" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-teal-300 hover:bg-slate-700" title="Duplicate rep">+</button> ' +
+              '<button type="button" data-del-rep="' + i + '" class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-slate-400 hover:text-rose-400" title="Remove rep">×</button>' +
+            '</td>' +
           '</tr>';
         }
         tbody.innerHTML = html;
-        var avgMph = totalSec > 0 ? totalMi / (totalSec / 3600) : 0;
-        byId('intervalSummaryBadge').textContent = totalMi.toFixed(2) + ' mi • ' + avgMph.toFixed(2) + ' mph';
-        byId('totalIntervalTime').textContent = formatTime(totalSec);
+        updateIntervalSummaryOnly();
       }
 
       function renderWorkoutHistory(engine) {
@@ -2120,15 +2175,25 @@
           var isEditing = state.editingWorkoutId === w.id;
           var rpeTxt = w.rpe ? 'RPE ' + w.rpe + '/10' : '';
           var sorTxt = w.soreness ? 'Soreness ' + w.soreness + '/10' + (w.sorenessArea && w.sorenessArea !== 'None / Fresh' ? ' (' + w.sorenessArea + ')' : '') : '';
+          var repPills = '';
+          if (w.type === 'speed' && Array.isArray(w.reps) && w.reps.length) {
+            var chunks = [];
+            for (var r = 0; r < w.reps.length; r++) {
+              chunks.push(Number(w.reps[r].mph).toFixed(1) + '×' + w.reps[r].sec + 's');
+            }
+            repPills = '<div class="mono mt-1 text-[10px] text-slate-400">Splits: ' + chunks.join(' • ') + '</div>';
+          }
           html += '<div class="rounded-xl border ' + (isEditing ? 'border-amber-400 bg-amber-500/10' : 'border-slate-800 bg-slate-950') + ' p-3 text-xs">' +
             '<div class="flex items-start justify-between gap-2">' +
-              '<div>' +
+              '<div class="min-w-0 flex-1">' +
                 '<div class="mb-1 flex flex-wrap items-center gap-1.5">' +
                   '<span class="mono rounded border border-teal-500/30 bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-300">' + (typeLabels[w.type] || 'RUN') + '</span>' +
                   '<span class="mono text-[11px] text-slate-400">' + w.date + (w.timeOfDay ? ' • ' + w.timeOfDay : '') + '</span>' +
+                  (w.incline > 0 ? '<span class="mono rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-teal-300">' + w.incline.toFixed(1) + '% Inc</span>' : '') +
                 '</div>' +
                 '<strong class="block text-white">' + w.title + '</strong>' +
                 '<span class="mono mt-0.5 block text-[11px] text-slate-300">' + w.summary + '</span>' +
+                repPills +
                 '<div class="mt-1.5 flex flex-wrap gap-1.5 text-[10px]">' +
                   (rpeTxt ? '<span class="mono rounded bg-slate-900 px-1.5 py-0.5 text-amber-300">' + rpeTxt + '</span>' : '') +
                   (sorTxt ? '<span class="mono rounded bg-slate-900 px-1.5 py-0.5 text-rose-300">' + sorTxt + '</span>' : '') +
@@ -2137,7 +2202,7 @@
                 (w.notes ? '<p class="mt-1 text-[11px] italic text-slate-400">"' + w.notes + '"</p>' : '') +
               '</div>' +
               '<div class="flex shrink-0 items-center gap-1">' +
-                '<button type="button" data-edit-id="' + w.id + '" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2 py-1 text-[11px] font-bold text-indigo-300 hover:brightness-110">Edit</button>' +
+                '<button type="button" data-edit-id="' + w.id + '" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-bold text-indigo-300 hover:brightness-110">' + (isEditing ? 'Editing...' : 'Edit') + '</button>' +
                 '<button type="button" data-del-id="' + w.id + '" class="rounded-lg px-2 py-1 text-sm font-bold text-slate-500 hover:text-rose-400" title="Delete">×</button>' +
               '</div>' +
             '</div>' +
@@ -2166,6 +2231,7 @@
             else el.classList.add('hidden');
           }
         }
+        updateOtherPanelSummaries();
       }
 
       function startEditWorkout(id) {
@@ -2178,8 +2244,15 @@
         }
         if (!target) return;
 
+        // Auto-expand logger if collapsed
+        if (state.collapsedSections && state.collapsedSections.workoutLoggerBody) {
+          state.collapsedSections.workoutLoggerBody = false;
+          applyCollapsedStates();
+        }
+
         state.editingWorkoutId = target.id;
-        setLogTab(target.type);
+        setLogTab(target.type || 'speed');
+        byId('logTitleInput').value = target.title || '';
         byId('logDateInput').value = target.date || '2026-12-14';
         byId('logTimeOfDayInput').value = target.timeOfDay || 'Evening (PM)';
         byId('logInclineInput').value = typeof target.incline === 'number' ? target.incline.toFixed(1) : '0.0';
@@ -2191,19 +2264,26 @@
         byId('logNotesInput').value = target.notes || '';
         byId('logHrInput').value = target.avgHr || '';
 
-        if (target.type === 'speed' && target.reps) {
-          state.draftReps = JSON.parse(JSON.stringify(target.reps));
+        if (target.type === 'speed') {
+          if (Array.isArray(target.reps) && target.reps.length) {
+            state.draftReps = JSON.parse(JSON.stringify(target.reps));
+          } else {
+            state.draftReps = [{ mph: 9.0, sec: 45 }];
+          }
           renderRepsTable();
         } else if (target.type === 'threshold') {
-          byId('threshRepsInput').value = target.reps || 3;
+          var repCountVal = Array.isArray(target.reps) ? target.reps.length : (Number(target.reps) || 3);
+          byId('threshRepsInput').value = repCountVal;
           byId('threshMinInput').value = target.minPerRep || 3;
           byId('threshSpeedInput').value = target.speedMph || 7.4;
+          updateOtherPanelSummaries();
         } else if (target.type === 'base') {
           byId('baseDistInput').value = target.dist || 2.5;
           var tSec = target.totalSec || 1500;
           byId('baseMinInput').value = Math.floor(tSec / 60);
           byId('baseSecInput').value = tSec % 60;
           byId('baseMaxEffortCheck').checked = !!target.isMaxEffort;
+          updateOtherPanelSummaries();
         } else if (target.type === 'elliptical') {
           byId('ellipMinInput').value = target.minutes || 35;
           byId('ellipSpmInput').value = target.spm || 140;
@@ -2213,12 +2293,19 @@
         byId('editingBannerText').textContent = 'Editing: ' + target.title;
         byId('editingBanner').classList.remove('hidden');
         byId('editingBanner').classList.add('flex');
-        byId('saveWorkoutBtn').textContent = 'Save Changes';
+        byId('saveWorkoutBtn').textContent = 'Update Workout';
         renderWorkoutHistory(computeEngine());
+
+        var card = byId('workoutLoggerCard');
+        if (card && card.scrollIntoView) {
+          card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
       }
 
       function cancelEditWorkout() {
         state.editingWorkoutId = null;
+        var titleEl = byId('logTitleInput');
+        if (titleEl) titleEl.value = '';
         var banner = byId('editingBanner');
         if (banner) {
           banner.classList.add('hidden');
@@ -2649,6 +2736,7 @@
           'Auto-calibrated to close your VDOT gap over ' + state.goalWeeks + ' weeks (' + (state.runsPerWeek || 4) + ' sessions/wk) • Adjusts automatically when soreness ≥ 6/10';
 
         renderRepsTable();
+        updateOtherPanelSummaries();
         renderWorkoutHistory(engine);
         renderWeeklyPlan(engine);
         drawChart(engine);
@@ -2661,11 +2749,8 @@
 
       function bindEvents() {
         document.addEventListener('click', function (e) {
-          var btn = e.target;
-          while (btn && btn !== document.body && !btn.hasAttribute('data-collapse-target')) {
-            btn = btn.parentElement;
-          }
-          if (btn && btn.hasAttribute('data-collapse-target')) {
+          var btn = e.target && e.target.closest ? e.target.closest('[data-collapse-target]') : null;
+          if (btn) {
             toggleSectionCollapse(btn.getAttribute('data-collapse-target'));
           }
         });
@@ -2741,23 +2826,67 @@
           byId('logSorenessValLabel').textContent = this.value + '/10';
         });
 
+        // Live updates for Threshold & Base Run inputs
+        byId('threshRepsInput').addEventListener('input', updateOtherPanelSummaries);
+        byId('threshMinInput').addEventListener('input', updateOtherPanelSummaries);
+        byId('threshSpeedInput').addEventListener('input', updateOtherPanelSummaries);
+        byId('baseDistInput').addEventListener('input', updateOtherPanelSummaries);
+        byId('baseMinInput').addEventListener('input', updateOtherPanelSummaries);
+        byId('baseSecInput').addEventListener('input', updateOtherPanelSummaries);
+
+        // Quick-Fill uniform speed reps
+        byId('applyQuickRepsBtn').addEventListener('click', function () {
+          var count = Math.max(1, Math.min(15, parseInt(byId('quickRepCountInput').value, 10) || 6));
+          var mph = Math.max(3.0, Math.min(18.0, parseFloat(byId('quickRepMphInput').value) || 9.0));
+          var sec = Math.max(5, Math.min(600, parseInt(byId('quickRepSecInput').value, 10) || 45));
+          var next = [];
+          for (var i = 0; i < count; i++) {
+            next.push({ mph: mph, sec: sec });
+          }
+          state.draftReps = next;
+          renderRepsTable();
+          saveState();
+        });
+
+        // Live in-place input for speed reps (never destroys focus while typing)
         byId('repsTableBody').addEventListener('input', function (e) {
           var target = e.target;
           if (!target || !target.hasAttribute('data-rep-idx')) return;
           var idx = parseInt(target.getAttribute('data-rep-idx'), 10);
           var field = target.getAttribute('data-field');
           var val = parseFloat(target.value);
-          if (!isNaN(val) && state.draftReps[idx]) {
-            state.draftReps[idx][field] = val;
+          if (state.draftReps[idx]) {
+            state.draftReps[idx][field] = isNaN(val) ? 0 : val;
+            updateIntervalSummaryOnly();
+          }
+        });
+
+        // Row duplicate & delete buttons inside Speed Reps table
+        byId('repsTableBody').addEventListener('click', function (e) {
+          var dupBtn = e.target && e.target.closest ? e.target.closest('[data-dup-rep]') : null;
+          if (dupBtn && state.draftReps.length < 15) {
+            var dIdx = parseInt(dupBtn.getAttribute('data-dup-rep'), 10);
+            var src = state.draftReps[dIdx] || { mph: 9.0, sec: 45 };
+            state.draftReps.splice(dIdx + 1, 0, { mph: src.mph, sec: src.sec });
             renderRepsTable();
+            saveState();
+            return;
+          }
+          var delBtn = e.target && e.target.closest ? e.target.closest('[data-del-rep]') : null;
+          if (delBtn && state.draftReps.length > 1) {
+            var rIdx = parseInt(delBtn.getAttribute('data-del-rep'), 10);
+            state.draftReps.splice(rIdx, 1);
+            renderRepsTable();
+            saveState();
           }
         });
 
         byId('addRepBtn').addEventListener('click', function () {
-          if (state.draftReps.length < 12) {
+          if (state.draftReps.length < 15) {
             var last = state.draftReps[state.draftReps.length - 1] || { mph: 9.0, sec: 45 };
             state.draftReps.push({ mph: last.mph, sec: last.sec });
             renderRepsTable();
+            saveState();
           }
         });
 
@@ -2765,10 +2894,12 @@
           if (state.draftReps.length > 1) {
             state.draftReps.pop();
             renderRepsTable();
+            saveState();
           }
         });
 
         byId('saveWorkoutBtn').addEventListener('click', function () {
+          var customTitle = (byId('logTitleInput').value || '').trim();
           var dateVal = byId('logDateInput').value || '2026-12-14';
           var todVal = byId('logTimeOfDayInput').value || 'Evening (PM)';
           var incVal = parseFloat(byId('logInclineInput').value);
@@ -2794,7 +2925,13 @@
           };
 
           if (state.activeLogTab === 'speed') {
-            var repsCopy = JSON.parse(JSON.stringify(state.draftReps));
+            var repsCopy = [];
+            for (var rc = 0; rc < state.draftReps.length; rc++) {
+              var rm = Math.max(1.0, Number(state.draftReps[rc].mph) || 9.0);
+              var rs = Math.max(5, Number(state.draftReps[rc].sec) || 45);
+              repsCopy.push({ mph: rm, sec: rs });
+            }
+            if (!repsCopy.length) repsCopy.push({ mph: 9.0, sec: 45 });
             var tSec = 0;
             var tMi = 0;
             for (var r = 0; r < repsCopy.length; r++) {
@@ -2802,36 +2939,36 @@
               tMi += repsCopy[r].mph * (repsCopy[r].sec / 3600);
             }
             var aMph = tSec > 0 ? tMi / (tSec / 3600) : 9.0;
-            entry.title = 'Speed & VO2 Max Intervals (' + repsCopy.length + ' Reps)';
+            entry.title = customTitle || ('Speed & VO2 Max Intervals (' + repsCopy.length + ' Reps)');
             entry.reps = repsCopy;
             entry.summary = repsCopy.length + ' reps • ' + tMi.toFixed(2) + ' mi @ ' + aMph.toFixed(2) + ' mph avg (' + mphToPaceStr(aMph) + '/mi)';
           } else if (state.activeLogTab === 'threshold') {
             var tReps = Math.max(1, parseInt(byId('threshRepsInput').value, 10) || 3);
-            var tMin = Math.max(1, parseFloat(byId('threshMinInput').value) || 3);
-            var tSpeed = Math.max(5.0, parseFloat(byId('threshSpeedInput').value) || 7.4);
+            var tMin = Math.max(0.5, parseFloat(byId('threshMinInput').value) || 3);
+            var tSpeed = Math.max(4.0, parseFloat(byId('threshSpeedInput').value) || 7.4);
             var tDist = tSpeed * ((tReps * tMin) / 60);
-            entry.title = 'Lactate Threshold Cruise (' + tReps + ' × ' + tMin + ' min)';
+            entry.title = customTitle || ('Lactate Threshold Cruise (' + tReps + ' × ' + tMin + ' min)');
             entry.reps = tReps;
             entry.minPerRep = tMin;
             entry.speedMph = tSpeed;
             entry.summary = tReps + ' reps • ' + tDist.toFixed(2) + ' mi @ ' + tSpeed.toFixed(2) + ' mph avg (' + mphToPaceStr(tSpeed) + '/mi)';
           } else if (state.activeLogTab === 'base') {
-            var bDist = Math.max(0.25, parseFloat(byId('baseDistInput').value) || 2.5);
-            var bMin = Math.max(1, parseInt(byId('baseMinInput').value, 10) || 25);
+            var bDist = Math.max(0.1, parseFloat(byId('baseDistInput').value) || 2.5);
+            var bMin = Math.max(0, parseInt(byId('baseMinInput').value, 10) || 0);
             var bSec = Math.max(0, Math.min(59, parseInt(byId('baseSecInput').value, 10) || 0));
-            var totalB = bMin * 60 + bSec;
+            var totalB = Math.max(30, bMin * 60 + bSec);
             var bMph = bDist / (totalB / 3600);
             var isMax = byId('baseMaxEffortCheck').checked;
-            entry.title = isMax ? 'Hard Effort Run / Time Trial' : 'Continuous Aerobic Base Run';
+            entry.title = customTitle || (isMax ? 'Hard Effort Run / Time Trial' : 'Continuous Aerobic Base Run');
             entry.dist = bDist;
             entry.totalSec = totalB;
             entry.isMaxEffort = isMax;
             entry.summary = bDist.toFixed(2) + ' mi in ' + formatTime(totalB) + ' (' + bMph.toFixed(2) + ' mph • ' + mphToPaceStr(bMph) + '/mi)';
           } else if (state.activeLogTab === 'elliptical') {
-            var eMin = Math.max(10, parseInt(byId('ellipMinInput').value, 10) || 35);
-            var eSpm = Math.max(90, parseInt(byId('ellipSpmInput').value, 10) || 140);
+            var eMin = Math.max(5, parseInt(byId('ellipMinInput').value, 10) || 35);
+            var eSpm = Math.max(60, parseInt(byId('ellipSpmInput').value, 10) || 140);
             var eRes = Math.max(1, parseInt(byId('ellipResInput').value, 10) || 8);
-            entry.title = 'Elliptical Aerobic Flush';
+            entry.title = customTitle || 'Elliptical Aerobic Flush';
             entry.minutes = eMin;
             entry.spm = eSpm;
             entry.res = eRes;
@@ -2848,6 +2985,7 @@
             cancelEditWorkout();
           } else {
             state.workouts.unshift(entry);
+            byId('logTitleInput').value = '';
           }
           renderAll();
         });
@@ -2858,12 +2996,14 @@
         });
 
         byId('workoutHistoryList').addEventListener('click', function (e) {
-          var target = e.target;
-          if (!target) return;
-          if (target.hasAttribute('data-edit-id')) {
-            startEditWorkout(target.getAttribute('data-edit-id'));
-          } else if (target.hasAttribute('data-del-id')) {
-            var delId = target.getAttribute('data-del-id');
+          var editBtn = e.target && e.target.closest ? e.target.closest('[data-edit-id]') : null;
+          if (editBtn) {
+            startEditWorkout(editBtn.getAttribute('data-edit-id'));
+            return;
+          }
+          var delBtn = e.target && e.target.closest ? e.target.closest('[data-del-id]') : null;
+          if (delBtn) {
+            var delId = delBtn.getAttribute('data-del-id');
             state.workouts = state.workouts.filter(function (w) { return w.id !== delId; });
             if (state.editingWorkoutId === delId) cancelEditWorkout();
             renderAll();
@@ -2881,8 +3021,8 @@
         });
 
         byId('weekFilterBar').addEventListener('click', function (e) {
-          var btn = e.target;
-          if (!btn || !btn.hasAttribute('data-wk-filter')) return;
+          var btn = e.target && e.target.closest ? e.target.closest('[data-wk-filter]') : null;
+          if (!btn) return;
           state.weekFilter = btn.getAttribute('data-wk-filter');
           renderAll();
         });
@@ -2929,8 +3069,8 @@
         });
 
         byId('strengthSplitTabs').addEventListener('click', function (e) {
-          var btn = e.target;
-          if (!btn || !btn.hasAttribute('data-split-tab')) return;
+          var btn = e.target && e.target.closest ? e.target.closest('[data-split-tab]') : null;
+          if (!btn) return;
           state.activeStrengthSplit = btn.getAttribute('data-split-tab');
           renderStrengthTab();
           saveState();
@@ -2957,14 +3097,13 @@
         });
 
         byId('strengthExercisesContainer').addEventListener('click', function (e) {
-          var target = e.target;
-          if (!target) return;
           var split = state.strengthRoutines[state.activeStrengthSplit];
           if (!split) return;
 
-          if (target.hasAttribute('data-ex-score')) {
-            var exId = target.getAttribute('data-ex-id');
-            var sc = target.getAttribute('data-ex-score');
+          var scoreBtn = e.target && e.target.closest ? e.target.closest('[data-ex-score]') : null;
+          if (scoreBtn) {
+            var exId = scoreBtn.getAttribute('data-ex-id');
+            var sc = scoreBtn.getAttribute('data-ex-score');
             for (var i = 0; i < split.exercises.length; i++) {
               if (split.exercises[i].id === exId) {
                 split.exercises[i].score = sc;
@@ -2973,8 +3112,12 @@
             }
             renderStrengthTab();
             saveState();
-          } else if (target.hasAttribute('data-del-ex-id')) {
-            var delId = target.getAttribute('data-del-ex-id');
+            return;
+          }
+
+          var delExBtn = e.target && e.target.closest ? e.target.closest('[data-del-ex-id]') : null;
+          if (delExBtn) {
+            var delId = delExBtn.getAttribute('data-del-ex-id');
             split.exercises = split.exercises.filter(function (ex) { return ex.id !== delId; });
             renderStrengthTab();
             saveState();
@@ -3025,11 +3168,8 @@
         }
 
         byId('themeGrid').addEventListener('click', function (e) {
-          var node = e.target;
-          while (node && node !== this && !node.hasAttribute('data-select-theme')) {
-            node = node.parentElement;
-          }
-          if (!node || !node.hasAttribute('data-select-theme')) return;
+          var node = e.target && e.target.closest ? e.target.closest('[data-select-theme]') : null;
+          if (!node) return;
           state.themeId = node.getAttribute('data-select-theme');
           renderAll();
         });
