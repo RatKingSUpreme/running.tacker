@@ -57,24 +57,24 @@
     }
 
     :root {
-      --bg-page: #080c14;
-      --bg-header: rgba(8, 12, 20, 0.92);
-      --bg-card: #0f172a;
-      --bg-card-alt: #131c31;
-      --bg-input: #060a12;
-      --border-main: #1e293b;
-      --border-input: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #cbd5e1;
-      --text-muted: #94a3b8;
-      --accent-1: #2dd4bf;
-      --accent-2: #10b981;
-      --accent-text: #041014;
-      --accent-soft: rgba(45, 212, 191, 0.14);
-      --accent-border: rgba(45, 212, 191, 0.4);
+      --bg-page: #0e1116;
+      --bg-header: rgba(14, 17, 22, 0.94);
+      --bg-card: #161b22;
+      --bg-card-alt: #1f2630;
+      --bg-input: #0b0e12;
+      --border-main: #29323d;
+      --border-input: #3b4654;
+      --text-primary: #e6edf3;
+      --text-secondary: #bcc7d4;
+      --text-muted: #8492a3;
+      --accent-1: #7ca39b;
+      --accent-2: #bfa37a;
+      --accent-text: #0e1116;
+      --accent-soft: rgba(124, 163, 155, 0.14);
+      --accent-border: rgba(124, 163, 155, 0.35);
       --card-glow: none;
-      --goal-line: #fbbf24;
-      --chart-grid: #1e293b;
+      --goal-line: #bfa37a;
+      --chart-grid: #222a35;
     }
 
     body {
@@ -93,11 +93,11 @@
     }
     .bg-slate-900, .bg-slate-900\/95, .bg-slate-900\/90 {
       background-color: var(--bg-card) !important;
-      box-shadow: var(--card-glow) !important;
+      box-shadow: none !important;
     }
     .bg-gradient-to-br.from-slate-900 {
       background: linear-gradient(135deg, var(--bg-card), var(--bg-card-alt)) !important;
-      box-shadow: var(--card-glow) !important;
+      box-shadow: none !important;
     }
     .bg-slate-950, .bg-slate-950\/90, .bg-slate-950\/80 {
       background-color: var(--bg-input) !important;
@@ -139,6 +139,16 @@
     .bg-gradient-to-r.from-teal-400, .bg-gradient-to-r.from-teal-500, .bg-gradient-to-br.from-teal-400 {
       background: linear-gradient(135deg, var(--accent-1), var(--accent-2)) !important;
       color: var(--accent-text) !important;
+    }
+    /* Soften remaining hardcoded emerald/amber/rose utility pills so nothing looks neon */
+    .bg-emerald-500\/15, .bg-amber-500\/15, .bg-amber-500\/10, .bg-rose-500\/15, .bg-rose-500\/10, .bg-indigo-500\/15, .bg-indigo-500\/20 {
+      background-color: var(--accent-soft) !important;
+    }
+    .border-emerald-500\/40, .border-amber-500\/40, .border-amber-500\/30, .border-rose-500\/40, .border-rose-500\/30, .border-indigo-500\/40, .border-indigo-500\/50 {
+      border-color: var(--accent-border) !important;
+    }
+    .text-rose-300, .text-amber-200, .text-indigo-200 {
+      color: var(--accent-2) !important;
     }
     input, select, textarea {
       background-color: var(--bg-input) !important;
@@ -191,7 +201,7 @@
       <div class="flex flex-wrap items-center gap-2">
         <button id="toggleThemeDrawerBtn" type="button" class="flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-500/15 px-3 py-2 text-xs font-bold text-teal-300 transition hover:brightness-110">
           <span id="activeThemeDot" class="h-2.5 w-2.5 rounded-full" style="background:#2dd4bf;"></span>
-          <span id="activeThemeLabel">Themes (80)</span>
+          <span id="activeThemeLabel">Themes (140)</span>
         </button>
         <button id="exportJsonBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
           Export JSON
@@ -208,28 +218,20 @@
 
   <main class="mx-auto max-w-7xl space-y-6 px-4 pt-6 sm:px-6">
 
-    <!-- 80-THEME STUDIO DRAWER -->
+    <!-- THEME STUDIO DRAWER -->
     <section id="themeDrawer" class="hidden rounded-2xl border border-teal-500/40 bg-slate-900 p-5 shadow-2xl">
       <div class="mb-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
         <div>
-          <h2 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+          <h2 id="themeDrawerHeading" class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
             <span class="h-2.5 w-2.5 rounded-full bg-teal-400"></span>
-            Theme Studio — 80 Curated Color Themes (56 Dark • 24 Light)
+            Theme Studio — 140 Organized Themes (100 Base + 40 Holidays)
           </h2>
           <p class="mt-0.5 text-xs text-slate-400">
-            Click any swatch to restyle the dashboard, inputs, and live trajectory chart instantly.
+            Filter by brightness/collection and accent style, or search by color or holiday name.
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
-          <div class="flex flex-wrap rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs">
-            <button type="button" data-theme-filter="all" class="theme-filter-btn rounded-lg bg-teal-400 px-2.5 py-1 font-bold text-slate-950">All (80)</button>
-            <button type="button" data-theme-filter="dark" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Dark (56)</button>
-            <button type="button" data-theme-filter="light" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Light (24)</button>
-            <button type="button" data-theme-filter="earthy" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Earthy</button>
-            <button type="button" data-theme-filter="pastel" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Pastel</button>
-            <button type="button" data-theme-filter="mono" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Mono</button>
-            <button type="button" data-theme-filter="bold" class="theme-filter-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Bold</button>
-          </div>
+          <input id="themeSearchInput" type="text" placeholder="Search color or holiday..." class="w-44 rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none" />
           <button id="randomThemeBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-800 px-3 py-1.5 text-xs font-bold text-slate-200 hover:brightness-110">
             Randomize
           </button>
@@ -237,6 +239,32 @@
             Done
           </button>
         </div>
+      </div>
+
+      <!-- Two-Row Effective Categorization Filters -->
+      <div class="mb-3.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs">
+          <span class="px-2 text-[10px] font-bold uppercase text-slate-500">Base:</span>
+          <button type="button" data-theme-mode="all" class="theme-mode-btn rounded-lg bg-teal-400 px-2.5 py-1 font-bold text-slate-950">All (140)</button>
+          <button type="button" data-theme-mode="dark" class="theme-mode-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Dark (69)</button>
+          <button type="button" data-theme-mode="mid" class="theme-mode-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Mid-Tone (30)</button>
+          <button type="button" data-theme-mode="light" class="theme-mode-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Light (41)</button>
+          <button type="button" data-theme-mode="holiday" class="theme-mode-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Holidays (40)</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1 text-xs">
+          <span class="px-2 text-[10px] font-bold uppercase text-slate-500">Style:</span>
+          <button type="button" data-theme-style="all" class="theme-style-btn rounded-lg bg-teal-400 px-2.5 py-1 font-bold text-slate-950">All Styles</button>
+          <button type="button" data-theme-style="strong" class="theme-style-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Strong &amp; Sharp</button>
+          <button type="button" data-theme-style="vibrant" class="theme-style-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Vibrant</button>
+          <button type="button" data-theme-style="calm" class="theme-style-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Calm &amp; Muted</button>
+          <button type="button" data-theme-style="soft" class="theme-style-btn rounded-lg px-2.5 py-1 font-bold text-slate-400 hover:text-white">Soft &amp; Pastel</button>
+        </div>
+      </div>
+
+      <div class="mb-2 flex items-center justify-between text-[11px] text-slate-400">
+        <span id="themeMatchCountLabel">Showing 140 themes</span>
+        <span>Tip: Combine Base + Style filters (e.g., Mid-Tone + Calm &amp; Muted)</span>
       </div>
 
       <div id="themeGrid" class="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"></div>
@@ -744,36 +772,102 @@
       var STORAGE_KEY = 'github_adaptive_running_tracker_v2';
 
       var DARK_BASES = [
-        { name: 'Abyssal Slate', style: 'bold', page: '#07090e', header: 'rgba(7,9,14,0.94)', card: '#0f131c', alt: '#181f2e', input: '#05070a', border: '#252f45', bInput: '#364463', text: '#f8fafc', sec: '#cbd5e1', muted: '#94a3b8', grid: '#1e293b' },
-        { name: 'Nordic Pine', style: 'earthy', page: '#0c120e', header: 'rgba(12,18,14,0.94)', card: '#141f18', alt: '#1d2b22', input: '#080d0a', border: '#2c4234', bInput: '#3e5c49', text: '#f2f7f4', sec: '#c7d6cc', muted: '#8fa697', grid: '#23362a' },
-        { name: 'Warm Espresso', style: 'earthy', page: '#140f0c', header: 'rgba(20,15,12,0.94)', card: '#211914', alt: '#2e231c', input: '#0d0907', border: '#47362b', bInput: '#634b3c', text: '#faf5f0', sec: '#ded1c6', muted: '#a89688', grid: '#382a21' },
-        { name: 'Charcoal Mono', style: 'mono', page: '#0d0d0d', header: 'rgba(13,13,13,0.94)', card: '#171717', alt: '#242424', input: '#080808', border: '#333333', bInput: '#4a4a4a', text: '#fafafa', sec: '#d4d4d4', muted: '#8c8c8c', grid: '#292929' },
-        { name: 'Twilight Lavender', style: 'pastel', page: '#13111c', header: 'rgba(19,17,28,0.94)', card: '#1e1b2b', alt: '#2a263b', input: '#0c0b12', border: '#3e3857', bInput: '#564e78', text: '#f5f3ff', sec: '#d8d2eb', muted: '#9f96bd', grid: '#312c45' },
-        { name: 'Muted Terracotta', style: 'earthy', page: '#170f0e', header: 'rgba(23,15,14,0.94)', card: '#261917', alt: '#362320', input: '#0f0908', border: '#523631', bInput: '#704a43', text: '#fdf4f2', sec: '#e6ceca', muted: '#b3928c', grid: '#422b27' },
-        { name: 'Deep Royal', style: 'bold', page: '#071129', header: 'rgba(7,17,41,0.94)', card: '#0e1f47', alt: '#162e66', input: '#040b1c', border: '#234491', bInput: '#325ec7', text: '#f0f6ff', sec: '#c7dcff', muted: '#8bb0f0', grid: '#1b3675' },
-        { name: 'Smoked Sage', style: 'earthy', page: '#101412', header: 'rgba(16,20,18,0.94)', card: '#1a211e', alt: '#252e2a', input: '#0a0d0b', border: '#38453f', bInput: '#4e6158', text: '#f4f7f5', sec: '#cdd9d3', muted: '#93a69d', grid: '#2d3833' },
-        { name: 'Velvet Plum', style: 'pastel', page: '#170e19', header: 'rgba(23,14,25,0.94)', card: '#261729', alt: '#36213b', input: '#0f0810', border: '#523259', bInput: '#70457a', text: '#fdf4ff', sec: '#ebd1f0', muted: '#b893bf', grid: '#402745' },
-        { name: 'Graphite Ink', style: 'mono', page: '#111315', header: 'rgba(17,19,21,0.94)', card: '#1b1e22', alt: '#262b30', input: '#0a0b0d', border: '#383f47', bInput: '#4f5963', text: '#f1f5f9', sec: '#cbd5e1', muted: '#8a96a3', grid: '#2c3238' },
-        { name: 'Midnight Teal', style: 'bold', page: '#05171c', header: 'rgba(5,23,28,0.94)', card: '#0b2930', alt: '#113c47', input: '#030f12', border: '#1b5b6b', bInput: '#267d94', text: '#ecfeff', sec: '#bae6fd', muted: '#7dd3fc', grid: '#144754' },
-        { name: 'Dusk Rose', style: 'pastel', page: '#1a1114', header: 'rgba(26,17,20,0.94)', card: '#291b20', alt: '#3b272e', input: '#120b0d', border: '#593b45', bInput: '#78505e', text: '#fff1f2', sec: '#edd1d6', muted: '#ba959e', grid: '#452e36' },
-        { name: 'Olive Moss', style: 'earthy', page: '#11140b', header: 'rgba(17,20,11,0.94)', card: '#1d2113', alt: '#2a301b', input: '#0b0d07', border: '#404a29', bInput: '#596639', text: '#f7fee7', sec: '#d9e6be', muted: '#a1b082', grid: '#333b21' },
-        { name: 'Obsidian Crimson', style: 'bold', page: '#17060a', header: 'rgba(23,6,10,0.94)', card: '#290b12', alt: '#3d101b', input: '#0f0306', border: '#61192b', bInput: '#87233c', text: '#fff1f2', sec: '#fecdd3', muted: '#fda4af', grid: '#4d1422' }
+        { name: 'Pitch Carbon', page: '#050608', header: 'rgba(5,6,8,0.96)', card: '#0d1015', alt: '#161b24', input: '#030405', border: '#222a38', bInput: '#344156', text: '#f8fafc', sec: '#cbd5e1', muted: '#7c8ba1', grid: '#171d26' },
+        { name: 'Midnight Cobalt', page: '#071021', header: 'rgba(7,16,33,0.96)', card: '#0e1c36', alt: '#162a4f', input: '#050b17', border: '#213b6b', bInput: '#315596', text: '#f0f6ff', sec: '#c2d6f5', muted: '#7a98c7', grid: '#16284a' },
+        { name: 'Deep Spruce', page: '#071410', header: 'rgba(7,20,16,0.96)', card: '#0e241d', alt: '#15362b', input: '#040d0a', border: '#204d3e', bInput: '#2f6e59', text: '#eefaf5', sec: '#bfe0d2', muted: '#78a693', grid: '#143329' },
+        { name: 'Slate Mist', page: '#0e1116', header: 'rgba(14,17,22,0.95)', card: '#161b22', alt: '#1f2630', input: '#0b0e12', border: '#29323d', bInput: '#3b4654', text: '#e6edf3', sec: '#bcc7d4', muted: '#8492a3', grid: '#222a35' },
+        { name: 'Quiet Forest', page: '#0f1411', header: 'rgba(15,20,17,0.95)', card: '#171f1a', alt: '#212b25', input: '#0b0f0d', border: '#2b3830', bInput: '#3d4f44', text: '#e8efe9', sec: '#bfd0c3', muted: '#879c8d', grid: '#232e27' },
+        { name: 'Warm Taupe', page: '#141210', header: 'rgba(20,18,16,0.95)', card: '#1f1c19', alt: '#2b2723', input: '#0f0e0c', border: '#3b3530', bInput: '#524942', text: '#f0ece8', sec: '#cfc7bf', muted: '#998f85', grid: '#302b27' },
+        { name: 'Abyssal Teal', page: '#061518', header: 'rgba(6,21,24,0.96)', card: '#0c262b', alt: '#133940', input: '#040e10', border: '#1d525c', bInput: '#2b7482', text: '#ecfafc', sec: '#bce3e8', muted: '#76aab3', grid: '#13373d' },
+        { name: 'Steel Harbor', page: '#0d131a', header: 'rgba(13,19,26,0.95)', card: '#151e29', alt: '#1f2c3b', input: '#090e14', border: '#2b3d52', bInput: '#3e5773', text: '#ebf1f7', sec: '#c2cfde', muted: '#8295ab', grid: '#1e2a38' },
+        { name: 'Roasted Espresso', page: '#140f0c', header: 'rgba(20,15,12,0.95)', card: '#211813', alt: '#30231c', input: '#0d0907', border: '#453329', bInput: '#61483a', text: '#f5ede6', sec: '#d6c5b8', muted: '#9e8878', grid: '#33251d' },
+        { name: 'Muted Olive', page: '#12140f', header: 'rgba(18,20,15,0.95)', card: '#1c1f17', alt: '#262b20', input: '#0d0f0b', border: '#343b2c', bInput: '#49523e', text: '#edf0e6', sec: '#c9cfbc', muted: '#919982', grid: '#292e22' },
+        { name: 'Petrol Blue', page: '#08131a', header: 'rgba(8,19,26,0.96)', card: '#10232e', alt: '#173445', input: '#050c12', border: '#234c63', bInput: '#336b8a', text: '#edf7fc', sec: '#bed9e8', muted: '#7ba3ba', grid: '#163140' },
+        { name: 'Burnt Umber', page: '#17100b', header: 'rgba(23,16,11,0.95)', card: '#261a12', alt: '#362519', input: '#100b07', border: '#4d3524', bInput: '#6b4a33', text: '#f7efe8', sec: '#decbb8', muted: '#a68c76', grid: '#38271b' },
+        { name: 'Abyssal Indigo', page: '#090c1a', header: 'rgba(9,12,26,0.96)', card: '#111730', alt: '#1a2347', input: '#060812', border: '#273469', bInput: '#374991', text: '#eff2fc', sec: '#c4ccf0', muted: '#7f8bc2', grid: '#182142' }
+      ];
+
+      var MID_BASES = [
+        { name: 'Dusty Slate', page: '#334155', header: 'rgba(51,65,85,0.96)', card: '#3f4f66', alt: '#4c5e78', input: '#273344', border: '#5e7391', bInput: '#758dad', text: '#f8fafc', sec: '#e2e8f0', muted: '#cbd5e1', grid: '#475870' },
+        { name: 'Sage Stone', page: '#37473e', header: 'rgba(55,71,62,0.96)', card: '#44574c', alt: '#51665a', input: '#2b3831', border: '#657d6f', bInput: '#7c9687', text: '#f5faf7', sec: '#dcebe2', muted: '#bfd4c8', grid: '#4c6155' },
+        { name: 'Coastal Steel', page: '#314759', header: 'rgba(49,71,89,0.96)', card: '#3d576d', alt: '#496780', input: '#253746', border: '#5c7f9c', bInput: '#7399b8', text: '#f5faff', sec: '#dceaf5', muted: '#bed4e6', grid: '#456178' },
+        { name: 'Weathered Taupe', page: '#47403a', header: 'rgba(71,64,58,0.96)', card: '#574e47', alt: '#665c54', input: '#38322d', border: '#7d7167', bInput: '#96887c', text: '#faf7f5', sec: '#ebe3dc', muted: '#d4c8be', grid: '#61574f' },
+        { name: 'Misty Pine', page: '#334a46', header: 'rgba(51,74,70,0.96)', card: '#3f5b56', alt: '#4b6b65', input: '#273a36', border: '#5e827b', bInput: '#759c94', text: '#f5fcfb', sec: '#dcf0ed', muted: '#bedbd6', grid: '#476660' },
+        { name: 'Warm Clay', page: '#523d33', header: 'rgba(82,61,51,0.96)', card: '#634a3e', alt: '#735648', input: '#402f27', border: '#8c6a5a', bInput: '#a6806e', text: '#fcf7f5', sec: '#f0e0d8', muted: '#d9c2b6', grid: '#6e5245' }
       ];
 
       var LIGHT_BASES = [
-        { name: 'Editorial Paper', style: 'mono', page: '#f4f4f5', header: 'rgba(244,244,245,0.95)', card: '#ffffff', alt: '#e4e4e7', input: '#fafafa', border: '#d4d4d8', bInput: '#a1a1aa', text: '#18181b', sec: '#3f3f46', muted: '#71717a', grid: '#e4e4e7' },
-        { name: 'Oatmeal Linen', style: 'earthy', page: '#f5f0e8', header: 'rgba(245,240,232,0.95)', card: '#fcfaf7', alt: '#ebe2d5', input: '#f9f6f0', border: '#d6c8b4', bInput: '#b5a48b', text: '#292118', sec: '#524333', muted: '#826e58', grid: '#e3d8c8' },
-        { name: 'Soft Blossom', style: 'pastel', page: '#fceef2', header: 'rgba(252,238,242,0.95)', card: '#ffffff', alt: '#f7dce4', input: '#fff7f9', border: '#ebc0cd', bInput: '#d496a9', text: '#3b1522', sec: '#692a3f', muted: '#9c546c', grid: '#f2d0da' },
-        { name: 'Matcha Mist', style: 'pastel', page: '#edf5ee', header: 'rgba(237,245,238,0.95)', card: '#ffffff', alt: '#dcebe0', input: '#f6faf7', border: '#bdd6c3', bInput: '#91b89a', text: '#142b1a', sec: '#295234', muted: '#538260', grid: '#cfe3d4' },
-        { name: 'Periwinkle Cloud', style: 'pastel', page: '#eef1fa', header: 'rgba(238,241,250,0.95)', card: '#ffffff', alt: '#dde3f5', input: '#f6f8fc', border: '#c0cae8', bInput: '#94a4d4', text: '#17203d', sec: '#2e3e73', muted: '#5a6da6', grid: '#d2daf0' },
-        { name: 'Warm Clay', style: 'earthy', page: '#f7ede8', header: 'rgba(247,237,232,0.95)', card: '#fffcfa', alt: '#eddcd3', input: '#fbf5f2', border: '#d9bfb2', bInput: '#ba9786', text: '#301d15', sec: '#5e3b2c', muted: '#8f6452', grid: '#e6d2c8' }
+        { name: 'Crisp Chalk', page: '#f1f5f9', header: 'rgba(241,245,249,0.96)', card: '#ffffff', alt: '#e2e8f0', input: '#f8fafc', border: '#cbd5e1', bInput: '#94a3b8', text: '#0f172a', sec: '#334155', muted: '#64748b', grid: '#e2e8f0' },
+        { name: 'Warm Sand', page: '#f5efe6', header: 'rgba(245,239,230,0.96)', card: '#fcf9f4', alt: '#ebe1d3', input: '#f9f5ee', border: '#d9cbb8', bInput: '#b8a58e', text: '#292218', sec: '#544736', muted: '#82715b', grid: '#e6dccd' },
+        { name: 'Soft Sage', page: '#edf3ef', header: 'rgba(237,243,239,0.96)', card: '#f8fcf9', alt: '#dfeae2', input: '#f3f8f4', border: '#c2d4c7', bInput: '#9ab3a1', text: '#1a2920', sec: '#3d5747', muted: '#688573', grid: '#d5e3d9' },
+        { name: 'Glacier Sky', page: '#ebf2f7', header: 'rgba(235,242,247,0.96)', card: '#f8fbfd', alt: '#dce7f0', input: '#f2f7fa', border: '#bfd1e0', bInput: '#96b0c7', text: '#162636', sec: '#385169', muted: '#627d96', grid: '#d3e0eb' },
+        { name: 'Seafoam Breeze', page: '#eaf5f3', header: 'rgba(234,245,243,0.96)', card: '#f7fcfb', alt: '#d9ece8', input: '#f0f9f7', border: '#b8d9d2', bInput: '#8eb8af', text: '#132b27', sec: '#325952', muted: '#5d8780', grid: '#cfe6e1' },
+        { name: 'Ivory Cream', page: '#f7f4ec', header: 'rgba(247,244,236,0.96)', card: '#fdfcf8', alt: '#ede7d8', input: '#faf8f2', border: '#dfd7c3', bInput: '#bfb49b', text: '#29251b', sec: '#544c38', muted: '#82775c', grid: '#ebe5d5' }
       ];
 
       var ACCENT_PALETTES = [
-        { tag: 'Vibrant', style: 'bold', a1: '#2dd4bf', a2: '#f59e0b', aText: '#041412', a1Light: '#0d9488', a2Light: '#d97706', goal: '#fbbf24', goalLight: '#d97706' },
-        { tag: 'Soft Pastel', style: 'pastel', a1: '#c4b5fd', a2: '#f9a8d4', aText: '#1e1035', a1Light: '#7c3aed', a2Light: '#db2777', goal: '#fcd34d', goalLight: '#ca8a04' },
-        { tag: 'Muted Clay', style: 'earthy', a1: '#d99b66', a2: '#8ab07d', aText: '#1c1208', a1Light: '#b4692e', a2Light: '#4d7c41', goal: '#e0b870', goalLight: '#a16207' },
-        { tag: 'Minimalist', style: 'mono', a1: '#e2e8f0', a2: '#94a3b8', aText: '#090d16', a1Light: '#18181b', a2Light: '#52525b', goal: '#cbd5e1', goalLight: '#3f3f46' }
+        { tag: 'Sharp Cobalt & Amber', style: 'strong', a1: '#38bdf8', a2: '#f59e0b', aText: '#05080f', a1Light: '#0284c7', a2Light: '#d97706', goal: '#f59e0b', goalLight: '#d97706' },
+        { tag: 'Vibrant Emerald & Gold', style: 'vibrant', a1: '#10b981', a2: '#eab308', aText: '#04120c', a1Light: '#059669', a2Light: '#ca8a04', goal: '#eab308', goalLight: '#ca8a04' },
+        { tag: 'Calm Sage & Sand', style: 'calm', a1: '#7ca39b', a2: '#bfa37a', aText: '#0e1211', a1Light: '#4d786f', a2Light: '#8c6f47', goal: '#bfa37a', goalLight: '#8c6f47' },
+        { tag: 'Soft Pastel Sky & Mint', style: 'soft', a1: '#93c5fd', a2: '#86efac', aText: '#0b1320', a1Light: '#3b82f6', a2Light: '#22c55e', goal: '#fde047', goalLight: '#eab308' }
+      ];
+
+      var HOLIDAY_THEMES = [
+        // 1. Christmas (5)
+        { id: 'hol-xmas-1', mode: 'dark', category: 'holiday', holiday: 'Christmas', style: 'vibrant', name: 'Christmas • Evergreen & Holly', page: '#07140d', header: 'rgba(7,20,13,0.96)', card: '#0e2418', alt: '#163625', input: '#040d08', border: '#214d35', bInput: '#306e4c', text: '#f2faf5', sec: '#c7e3d2', muted: '#7fa890', grid: '#153323', a1: '#34d399', a2: '#e11d48', aText: '#04120a', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-xmas-2', mode: 'dark', category: 'holiday', holiday: 'Christmas', style: 'calm', name: 'Christmas • Silent Night & Gold', page: '#08101c', header: 'rgba(8,16,28,0.96)', card: '#101d33', alt: '#182b4a', input: '#050b14', border: '#243e69', bInput: '#345894', text: '#f5f8fc', sec: '#cbd8ed', muted: '#8197ba', grid: '#172947', a1: '#fbbf24', a2: '#93c5fd', aText: '#08101c', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-xmas-3', mode: 'dark', category: 'holiday', holiday: 'Christmas', style: 'strong', name: 'Christmas • Fireside Cranberry', page: '#170a0d', header: 'rgba(23,10,13,0.96)', card: '#261116', alt: '#381a21', input: '#100608', border: '#522630', bInput: '#733644', text: '#fcf2f4', sec: '#e6c5cc', muted: '#ab7e88', grid: '#361920', a1: '#fb7185', a2: '#34d399', aText: '#170a0d', goal: '#fcd34d', glow: 'none' },
+        { id: 'hol-xmas-4', mode: 'light', category: 'holiday', holiday: 'Christmas', style: 'soft', name: 'Christmas • Peppermint Frost', page: '#f7f3f4', header: 'rgba(247,243,244,0.96)', card: '#ffffff', alt: '#ede3e5', input: '#faf7f8', border: '#decace', bInput: '#bfa3a9', text: '#261418', sec: '#54333a', muted: '#855c65', grid: '#ebe1e3', a1: '#be123c', a2: '#15803d', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+        { id: 'hol-xmas-5', mode: 'light', category: 'holiday', holiday: 'Christmas', style: 'calm', name: 'Christmas • Winter Pine & Snow', page: '#eff5f2', header: 'rgba(239,245,242,0.96)', card: '#fafdfc', alt: '#dfece6', input: '#f4faf7', border: '#bfd6cc', bInput: '#94b5a7', text: '#142920', sec: '#335747', muted: '#5e8574', grid: '#d5e6de', a1: '#15803d', a2: '#b45309', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+
+        // 2. Halloween (5)
+        { id: 'hol-hw-1', mode: 'dark', category: 'holiday', holiday: 'Halloween', style: 'strong', name: 'Halloween • Midnight Pumpkin', page: '#0c090d', header: 'rgba(12,9,13,0.96)', card: '#18121a', alt: '#251c29', input: '#070508', border: '#3a2b40', bInput: '#523d59', text: '#faf5fc', sec: '#dcd0e0', muted: '#9987a1', grid: '#241b26', a1: '#f97316', a2: '#a855f7', aText: '#0c090d', goal: '#f97316', glow: 'none' },
+        { id: 'hol-hw-2', mode: 'dark', category: 'holiday', holiday: 'Halloween', style: 'vibrant', name: 'Halloween • Witching Moss & Lime', page: '#0a0f0b', header: 'rgba(10,15,11,0.96)', card: '#131d15', alt: '#1d2b20', input: '#060a07', border: '#2b402f', bInput: '#3e5c44', text: '#f2faf3', sec: '#c7e0cc', muted: '#80a387', grid: '#1b291e', a1: '#84cc16', a2: '#fb923c', aText: '#0a0f0b', goal: '#84cc16', glow: 'none' },
+        { id: 'hol-hw-3', mode: 'mid', category: 'holiday', holiday: 'Halloween', style: 'calm', name: 'Halloween • Haunted Fog & Candle', page: '#2f3238', header: 'rgba(47,50,56,0.96)', card: '#3c4047', alt: '#494e57', input: '#24262b', border: '#5c626e', bInput: '#737b8a', text: '#f8fafc', sec: '#e2e8f0', muted: '#cbd5e1', grid: '#454952', a1: '#fbbf24', a2: '#cbd5e1', aText: '#111214', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-hw-4', mode: 'dark', category: 'holiday', holiday: 'Halloween', style: 'soft', name: 'Halloween • Twilight Potion', page: '#100b1a', header: 'rgba(16,11,26,0.96)', card: '#1c132e', alt: '#291c42', input: '#0a0712', border: '#3e2b63', bInput: '#573d8a', text: '#f6f2fc', sec: '#d6c9ed', muted: '#9683b8', grid: '#271b3d', a1: '#c084fc', a2: '#2dd4bf', aText: '#100b1a', goal: '#fb923c', glow: 'none' },
+        { id: 'hol-hw-5', mode: 'light', category: 'holiday', holiday: 'Halloween', style: 'calm', name: 'Halloween • Harvest Spiced Latte', page: '#f7f1eb', header: 'rgba(247,241,235,0.96)', card: '#fdfaf7', alt: '#ede1d5', input: '#faf5f0', border: '#decab8', bInput: '#bfa38a', text: '#291c12', sec: '#573e2b', muted: '#876952', grid: '#ebe0d5', a1: '#c2410c', a2: '#6d28d9', aText: '#ffffff', goal: '#c2410c', glow: 'none' },
+
+        // 3. Thanksgiving (5)
+        { id: 'hol-tg-1', mode: 'dark', category: 'holiday', holiday: 'Thanksgiving', style: 'strong', name: 'Thanksgiving • Hearth & Maple', page: '#17100b', header: 'rgba(23,16,11,0.96)', card: '#261a12', alt: '#362519', input: '#100b07', border: '#4f3624', bInput: '#6e4b33', text: '#faf3ed', sec: '#e0cfc1', muted: '#a68e7b', grid: '#36261a', a1: '#ea580c', a2: '#eab308', aText: '#ffffff', goal: '#eab308', glow: 'none' },
+        { id: 'hol-tg-2', mode: 'mid', category: 'holiday', holiday: 'Thanksgiving', style: 'calm', name: 'Thanksgiving • Golden Wheat & Sage', page: '#454132', header: 'rgba(69,65,50,0.96)', card: '#544f3d', alt: '#635d48', input: '#363327', border: '#7a7359', bInput: '#948b6c', text: '#faf8f0', sec: '#e8e4d3', muted: '#d1ccb6', grid: '#5e5844', a1: '#facc15', a2: '#a7f3d0', aText: '#14130e', goal: '#facc15', glow: 'none' },
+        { id: 'hol-tg-3', mode: 'dark', category: 'holiday', holiday: 'Thanksgiving', style: 'vibrant', name: 'Thanksgiving • Spiced Cider & Plum', page: '#170e12', header: 'rgba(23,14,18,0.96)', card: '#26171e', alt: '#36212b', input: '#0f090c', border: '#4f303f', bInput: '#6e4358', text: '#faf2f5', sec: '#e0c5d0', muted: '#a68291', grid: '#36202a', a1: '#d97706', a2: '#e879f9', aText: '#170e12', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-tg-4', mode: 'light', category: 'holiday', holiday: 'Thanksgiving', style: 'calm', name: 'Thanksgiving • Autumn Linen & Ochre', page: '#f6f1e7', header: 'rgba(246,241,231,0.96)', card: '#fcfaf5', alt: '#ebe2d1', input: '#faf6ee', border: '#dbd0ba', bInput: '#baab8f', text: '#2b2214', sec: '#57472d', muted: '#877352', grid: '#e8dfd0', a1: '#b45309', a2: '#4d7c0f', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+        { id: 'hol-tg-5', mode: 'light', category: 'holiday', holiday: 'Thanksgiving', style: 'soft', name: 'Thanksgiving • Cranberry & Rosemary', page: '#f5f2ef', header: 'rgba(245,242,239,0.96)', card: '#fcfbfa', alt: '#e8e2dc', input: '#f9f7f5', border: '#d4cbc3', bInput: '#b0a397', text: '#261e1a', sec: '#52423a', muted: '#806d63', grid: '#e6e0da', a1: '#9f1239', a2: '#3f6212', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+
+        // 4. New Year's Eve (5)
+        { id: 'hol-nye-1', mode: 'dark', category: 'holiday', holiday: 'New Year', style: 'strong', name: 'New Year • Midnight Tuxedo & Gold', page: '#08080a', header: 'rgba(8,8,10,0.96)', card: '#121216', alt: '#1c1c22', input: '#040405', border: '#2c2c36', bInput: '#424252', text: '#fafaf9', sec: '#d6d3d1', muted: '#8c8987', grid: '#1c1c21', a1: '#eab308', a2: '#f8fafc', aText: '#08080a', goal: '#eab308', glow: 'none' },
+        { id: 'hol-nye-2', mode: 'dark', category: 'holiday', holiday: 'New Year', style: 'soft', name: 'New Year • Champagne Sparkle', page: '#14120e', header: 'rgba(20,18,14,0.96)', card: '#211e17', alt: '#302c22', input: '#0d0c09', border: '#453f30', bInput: '#615943', text: '#faf8f2', sec: '#ded9c8', muted: '#9e9882', grid: '#2e2a20', a1: '#fde047', a2: '#cbd5e1', aText: '#14120e', goal: '#fde047', glow: 'none' },
+        { id: 'hol-nye-3', mode: 'dark', category: 'holiday', holiday: 'New Year', style: 'vibrant', name: 'New Year • Velvet Countdown', page: '#0e0b17', header: 'rgba(14,11,23,0.96)', card: '#181326', alt: '#241d38', input: '#09070f', border: '#362c54', bInput: '#4c3e75', text: '#f6f5fa', sec: '#d2cee0', muted: '#8e88a6', grid: '#221b36', a1: '#38bdf8', a2: '#fbbf24', aText: '#0e0b17', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-nye-4', mode: 'mid', category: 'holiday', holiday: 'New Year', style: 'calm', name: 'New Year • Platinum & Slate', page: '#353a45', header: 'rgba(53,58,69,0.96)', card: '#424856', alt: '#4f5666', input: '#292d36', border: '#636c80', bInput: '#7b869e', text: '#f8fafc', sec: '#e2e8f0', muted: '#cbd5e1', grid: '#4a5161', a1: '#f8fafc', a2: '#7dd3fc', aText: '#0f1115', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-nye-5', mode: 'light', category: 'holiday', holiday: 'New Year', style: 'strong', name: 'New Year • Crisp Morning Resolution', page: '#f4f5f7', header: 'rgba(244,245,247,0.96)', card: '#ffffff', alt: '#e5e7eb', input: '#f9fafb', border: '#d1d5db', bInput: '#9ca3af', text: '#111827', sec: '#374151', muted: '#6b7280', grid: '#e5e7eb', a1: '#111827', a2: '#ca8a04', aText: '#ffffff', goal: '#ca8a04', glow: 'none' },
+
+        // 5. Valentine's Day (5)
+        { id: 'hol-val-1', mode: 'dark', category: 'holiday', holiday: 'Valentine', style: 'strong', name: 'Valentine • Velvet Noir & Rose', page: '#140a0e', header: 'rgba(20,10,14,0.96)', card: '#211118', alt: '#301923', input: '#0d0609', border: '#472534', bInput: '#66364b', text: '#fcf4f7', sec: '#e3c8d3', muted: '#a68090', grid: '#2e1821', a1: '#fb7185', a2: '#f5d0fe', aText: '#140a0e', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-val-2', mode: 'dark', category: 'holiday', holiday: 'Valentine', style: 'calm', name: 'Valentine • Dark Truffle & Blush', page: '#171011', header: 'rgba(23,16,17,0.96)', card: '#261b1c', alt: '#362628', input: '#100b0c', border: '#4f383b', bInput: '#6e4e52', text: '#faf4f5', sec: '#e0cccf', muted: '#a3868a', grid: '#332426', a1: '#f472b6', a2: '#fcd34d', aText: '#171011', goal: '#fcd34d', glow: 'none' },
+        { id: 'hol-val-3', mode: 'mid', category: 'holiday', holiday: 'Valentine', style: 'soft', name: 'Valentine • Dusty Mauve & Gold', page: '#4a3843', header: 'rgba(74,56,67,0.96)', card: '#594451', alt: '#69505f', input: '#3b2c35', border: '#826476', bInput: '#9c7a8e', text: '#fcf5f9', sec: '#eddce6', muted: '#d6bfd0', grid: '#634b5a', a1: '#f9a8d4', a2: '#fde047', aText: '#140d17', goal: '#fde047', glow: 'none' },
+        { id: 'hol-val-4', mode: 'light', category: 'holiday', holiday: 'Valentine', style: 'vibrant', name: 'Valentine • Soft Peony & Cream', page: '#faf3f5', header: 'rgba(250,243,245,0.96)', card: '#ffffff', alt: '#f2e1e6', input: '#fcf7f9', border: '#e3c8d0', bInput: '#c49fa9', text: '#2e161d', sec: '#5e3440', muted: '#8f5e6c', grid: '#efe0e4', a1: '#e11d48', a2: '#be185d', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+        { id: 'hol-val-5', mode: 'light', category: 'holiday', holiday: 'Valentine', style: 'soft', name: 'Valentine • Champagne Rosewater', page: '#f8f3f1', header: 'rgba(248,243,241,0.96)', card: '#fdfbfa', alt: '#ede2de', input: '#fbf8f7', border: '#decbc5', bInput: '#bfa59d', text: '#2b1d19', sec: '#594039', muted: '#876b63', grid: '#ebe1de', a1: '#be123c', a2: '#b45309', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+
+        // 6. St. Patrick's Day (5)
+        { id: 'hol-stp-1', mode: 'dark', category: 'holiday', holiday: "St. Patrick's", style: 'vibrant', name: "St. Patrick's • Emerald Isle & Gold", page: '#06140c', header: 'rgba(6,20,12,0.96)', card: '#0d2617', alt: '#143822', input: '#040d08', border: '#1e5233', bInput: '#2b7348', text: '#f0faf4', sec: '#c2e3cf', muted: '#78a88b', grid: '#133320', a1: '#22c55e', a2: '#eab308', aText: '#06140c', goal: '#eab308', glow: 'none' },
+        { id: 'hol-stp-2', mode: 'dark', category: 'holiday', holiday: "St. Patrick's", style: 'soft', name: "St. Patrick's • Celtic Clover & Mint", page: '#091410', header: 'rgba(9,20,16,0.96)', card: '#12261f', alt: '#1a382e', input: '#060d0a', border: '#275243', bInput: '#37735e', text: '#f0faf7', sec: '#c2e3d8', muted: '#7aa899', grid: '#18332a', a1: '#34d399', a2: '#a3e635', aText: '#091410', goal: '#fde047', glow: 'none' },
+        { id: 'hol-stp-3', mode: 'mid', category: 'holiday', holiday: "St. Patrick's", style: 'calm', name: "St. Patrick's • Irish Moss & Peat", page: '#344738', header: 'rgba(52,71,56,0.96)', card: '#405745', alt: '#4c6652', input: '#28382c', border: '#5f7d65', bInput: '#76967d', text: '#f4faf5', sec: '#dcebe0', muted: '#bfd4c4', grid: '#47614d', a1: '#86efac', a2: '#fde047', aText: '#0f120e', goal: '#fde047', glow: 'none' },
+        { id: 'hol-stp-4', mode: 'light', category: 'holiday', holiday: "St. Patrick's", style: 'vibrant', name: "St. Patrick's • Meadow Clover", page: '#edf7f0', header: 'rgba(237,247,240,0.96)', card: '#f8fcf9', alt: '#d9ede0', input: '#f2faf5', border: '#b8d9c3', bInput: '#8eb89c', text: '#122b1b', sec: '#2e593e', muted: '#5a876b', grid: '#cfe6d7', a1: '#16a34a', a2: '#ca8a04', aText: '#ffffff', goal: '#ca8a04', glow: 'none' },
+        { id: 'hol-stp-5', mode: 'light', category: 'holiday', holiday: "St. Patrick's", style: 'calm', name: "St. Patrick's • Highlands Mist", page: '#f0f5f2', header: 'rgba(240,245,242,0.96)', card: '#fafdfc', alt: '#dfe8e3', input: '#f5f9f7', border: '#c2d1c9', bInput: '#98ada2', text: '#18261f', sec: '#3b5246', muted: '#658072', grid: '#d5e0da', a1: '#15803d', a2: '#0f766e', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+
+        // 7. Easter / Spring (5)
+        { id: 'hol-eas-1', mode: 'light', category: 'holiday', holiday: 'Easter', style: 'soft', name: 'Easter • Pastel Lavender & Mint', page: '#f3f1f8', header: 'rgba(243,241,248,0.96)', card: '#fbfafd', alt: '#e4e0f0', input: '#f7f5fb', border: '#ccc4e0', bInput: '#a69bc4', text: '#211c30', sec: '#473e61', muted: '#746991', grid: '#dfdbed', a1: '#7c3aed', a2: '#10b981', aText: '#ffffff', goal: '#d97706', glow: 'none' },
+        { id: 'hol-eas-2', mode: 'light', category: 'holiday', holiday: 'Easter', style: 'vibrant', name: 'Easter • Daffodil & Sky', page: '#f7f6ec', header: 'rgba(247,246,236,0.96)', card: '#fdfdf8', alt: '#ecead6', input: '#faf9f2', border: '#dcd8b8', bInput: '#bab58c', text: '#292714', sec: '#54502d', muted: '#827d52', grid: '#e8e6d1', a1: '#0284c7', a2: '#ca8a04', aText: '#ffffff', goal: '#ca8a04', glow: 'none' },
+        { id: 'hol-eas-3', mode: 'light', category: 'holiday', holiday: 'Easter', style: 'calm', name: 'Easter • Spring Blossom & Sage', page: '#f4f6f2', header: 'rgba(244,246,242,0.96)', card: '#fcfdfb', alt: '#e4e8e0', input: '#f8faf6', border: '#ccd4c5', bInput: '#a4b09b', text: '#1f261b', sec: '#44523c', muted: '#6f8065', grid: '#dfe6d8', a1: '#059669', a2: '#db2777', aText: '#ffffff', goal: '#d97706', glow: 'none' },
+        { id: 'hol-eas-4', mode: 'mid', category: 'holiday', holiday: 'Easter', style: 'soft', name: 'Easter • Wisteria Mist & Dew', page: '#413c52', header: 'rgba(65,60,82,0.96)', card: '#4f4963', alt: '#5d5673', input: '#322e40', border: '#736b8f', bInput: '#8c83ab', text: '#f7f5fc', sec: '#e3dff0', muted: '#c9c3db', grid: '#58516e', a1: '#ddd6fe', a2: '#a7f3d0', aText: '#100e17', goal: '#fde047', glow: 'none' },
+        { id: 'hol-eas-5', mode: 'dark', category: 'holiday', holiday: 'Easter', style: 'calm', name: 'Easter • Evening Meadow', page: '#0d1411', header: 'rgba(13,20,17,0.96)', card: '#16211c', alt: '#203029', input: '#090d0b', border: '#2f453b', bInput: '#426153', text: '#f0f7f4', sec: '#c7dbd2', muted: '#85a194', grid: '#1e2e27', a1: '#86efac', a2: '#93c5fd', aText: '#0d1411', goal: '#fde047', glow: 'none' },
+
+        // 8. 4th of July (5)
+        { id: 'hol-july-1', mode: 'dark', category: 'holiday', holiday: '4th of July', style: 'strong', name: '4th of July • Starlight Navy & Red', page: '#070e1c', header: 'rgba(7,14,28,0.96)', card: '#0f1c36', alt: '#172a4f', input: '#040912', border: '#233f75', bInput: '#3259a6', text: '#f5f7fc', sec: '#ccd6eb', muted: '#8094bd', grid: '#15274a', a1: '#60a5fa', a2: '#f43f5e', aText: '#070e1c', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-july-2', mode: 'dark', category: 'holiday', holiday: '4th of July', style: 'vibrant', name: '4th of July • Fireworks Sparkler', page: '#0b0f17', header: 'rgba(11,15,23,0.96)', card: '#141c2b', alt: '#1e2940', input: '#070a0f', border: '#2d3e5e', bInput: '#405785', text: '#f8fafc', sec: '#cbd5e1', muted: '#8492a8', grid: '#1b263b', a1: '#f8fafc', a2: '#38bdf8', aText: '#0b0f17', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-july-3', mode: 'mid', category: 'holiday', holiday: '4th of July', style: 'calm', name: '4th of July • Harbor Dusk & Crimson', page: '#373e52', header: 'rgba(55,62,82,0.96)', card: '#444c63', alt: '#515a73', input: '#2b3040', border: '#66718f', bInput: '#7e8bab', text: '#f7f9fc', sec: '#e1e6f2', muted: '#c4cce0', grid: '#4c556e', a1: '#93c5fd', a2: '#fda4af', aText: '#120c14', goal: '#fbbf24', glow: 'none' },
+        { id: 'hol-july-4', mode: 'light', category: 'holiday', holiday: '4th of July', style: 'strong', name: '4th of July • Americana Day', page: '#f2f5fa', header: 'rgba(242,245,250,0.96)', card: '#ffffff', alt: '#e1e7f2', input: '#f7f9fc', border: '#c4d0e3', bInput: '#97abcc', text: '#121d33', sec: '#334669', muted: '#5e7499', grid: '#d9e1f0', a1: '#1d4ed8', a2: '#dc2626', aText: '#ffffff', goal: '#b45309', glow: 'none' },
+        { id: 'hol-july-5', mode: 'light', category: 'holiday', holiday: '4th of July', style: 'calm', name: '4th of July • Boardwalk Stripes', page: '#f7f5f4', header: 'rgba(247,245,244,0.96)', card: '#ffffff', alt: '#ebe6e4', input: '#faf9f8', border: '#d9d0cc', bInput: '#b5a7a1', text: '#241b18', sec: '#52403a', muted: '#806b64', grid: '#e8e2e0', a1: '#dc2626', a2: '#1e40af', aText: '#ffffff', goal: '#b45309', glow: 'none' }
       ];
 
       var THEMES = [];
@@ -783,18 +877,18 @@
           for (var a = 0; a < ACCENT_PALETTES.length; a++) {
             var db = DARK_BASES[d];
             var ac = ACCENT_PALETTES[a];
-            var combinedStyle = ac.style === 'mono' ? 'mono' : (ac.style === 'pastel' ? 'pastel' : (ac.style === 'earthy' ? 'earthy' : db.style));
             THEMES.push({
               id: 'dark-' + idx,
               mode: 'dark',
-              style: combinedStyle,
+              category: 'base',
+              style: ac.style,
               name: db.name + ' • ' + ac.tag,
               page: db.page,
               header: db.header,
               card: db.card,
               alt: db.alt,
               input: db.input,
-              border: ac.style === 'mono' ? db.border : (ac.a1 + '44'),
+              border: db.border,
               bInput: db.bInput,
               text: db.text,
               sec: db.sec,
@@ -804,9 +898,40 @@
               a2: ac.a2,
               aText: ac.aText,
               goal: ac.goal,
-              glow: ac.style === 'bold' ? ('0 8px 26px -6px ' + ac.a1 + '22') : '0 4px 16px rgba(0,0,0,0.28)'
+              glow: 'none'
             });
             idx++;
+          }
+        }
+        var mIdx = 1;
+        for (var m = 0; m < MID_BASES.length; m++) {
+          for (var ma = 0; ma < ACCENT_PALETTES.length; ma++) {
+            var mb = MID_BASES[m];
+            var mac = ACCENT_PALETTES[ma];
+            THEMES.push({
+              id: 'mid-' + mIdx,
+              mode: 'mid',
+              category: 'base',
+              style: mac.style,
+              name: mb.name + ' • ' + mac.tag,
+              page: mb.page,
+              header: mb.header,
+              card: mb.card,
+              alt: mb.alt,
+              input: mb.input,
+              border: mb.border,
+              bInput: mb.bInput,
+              text: mb.text,
+              sec: mb.sec,
+              muted: mb.muted,
+              grid: mb.grid,
+              a1: mac.a1,
+              a2: mac.a2,
+              aText: mac.aText,
+              goal: mac.goal,
+              glow: 'none'
+            });
+            mIdx++;
           }
         }
         var lIdx = 1;
@@ -814,11 +939,11 @@
           for (var la = 0; la < ACCENT_PALETTES.length; la++) {
             var lb = LIGHT_BASES[l];
             var lac = ACCENT_PALETTES[la];
-            var lStyle = lac.style === 'mono' ? 'mono' : (lac.style === 'pastel' ? 'pastel' : (lac.style === 'earthy' ? 'earthy' : lb.style));
             THEMES.push({
               id: 'light-' + lIdx,
               mode: 'light',
-              style: lStyle,
+              category: 'base',
+              style: lac.style,
               name: lb.name + ' • ' + lac.tag,
               page: lb.page,
               header: lb.header,
@@ -835,16 +960,21 @@
               a2: lac.a2Light,
               aText: '#ffffff',
               goal: lac.goalLight,
-              glow: '0 4px 14px rgba(15, 23, 42, 0.06)'
+              glow: 'none'
             });
             lIdx++;
           }
         }
+        for (var h = 0; h < HOLIDAY_THEMES.length; h++) {
+          THEMES.push(HOLIDAY_THEMES[h]);
+        }
       })();
 
       var DEFAULT_STATE = {
-        themeId: 'dark-1',
-        themeFilter: 'all',
+        themeId: 'dark-3',
+        themeModeFilter: 'all',
+        themeStyleFilter: 'all',
+        themeSearch: '',
         activeLogTab: 'speed',
         editingWorkoutId: null,
         goalMph: 8.0,
@@ -1005,33 +1135,66 @@
       function renderThemeGrid() {
         var grid = byId('themeGrid');
         if (!grid) return;
-        var filter = state.themeFilter || 'all';
+        var modeFilter = state.themeModeFilter || 'all';
+        var styleFilter = state.themeStyleFilter || 'all';
+        var query = (state.themeSearch || '').toLowerCase().trim();
         var html = '';
+        var count = 0;
 
         for (var i = 0; i < THEMES.length; i++) {
           var th = THEMES[i];
-          if (filter === 'dark' && th.mode !== 'dark') continue;
-          if (filter === 'light' && th.mode !== 'light') continue;
-          if (filter !== 'all' && filter !== 'dark' && filter !== 'light' && th.style !== filter) continue;
+          if (modeFilter === 'holiday') {
+            if (th.category !== 'holiday') continue;
+          } else if (modeFilter !== 'all') {
+            if (th.mode !== modeFilter) continue;
+          }
+          if (styleFilter !== 'all' && th.style !== styleFilter) continue;
+          if (query && th.name.toLowerCase().indexOf(query) === -1) continue;
+
+          count++;
           var active = th.id === state.themeId;
-          html += '<button type="button" data-select-theme="' + th.id + '" style="background:linear-gradient(135deg,' + th.page + ' 0%,' + th.card + ' 100%);border:2px solid ' + (active ? th.a1 : th.border) + ';color:' + th.text + ';" class="flex items-center justify-between rounded-xl px-2.5 py-2 text-left text-[11px] font-bold transition hover:scale-[1.02]">' +
-            '<span class="truncate pr-1.5">' + th.name + '</span>' +
-            '<span class="flex shrink-0 items-center gap-1">' +
-              '<span style="background:' + th.a1 + ';" class="h-3.5 w-3.5 rounded-full"></span>' +
-              '<span style="background:' + th.a2 + ';" class="h-3 w-3 rounded-full"></span>' +
-            '</span>' +
+          var modePill = th.category === 'holiday'
+            ? 'HOLIDAY'
+            : (th.mode === 'mid' ? 'MID' : th.mode.toUpperCase());
+
+          html += '<button type="button" data-select-theme="' + th.id + '" style="background:linear-gradient(135deg,' + th.page + ' 0%,' + th.card + ' 100%);border:2px solid ' + (active ? th.a1 : th.border) + ';color:' + th.text + ';" class="flex flex-col justify-between rounded-xl px-2.5 py-2 text-left text-[11px] font-bold transition hover:scale-[1.02]">' +
+            '<div class="flex w-full items-center justify-between gap-1">' +
+              '<span class="truncate pr-1">' + th.name + '</span>' +
+              '<span class="flex shrink-0 items-center gap-1">' +
+                '<span style="background:' + th.a1 + ';" class="h-3 w-3 rounded-full"></span>' +
+                '<span style="background:' + th.a2 + ';" class="h-2.5 w-2.5 rounded-full"></span>' +
+              '</span>' +
+            '</div>' +
+            '<div class="mt-1 flex items-center justify-between text-[9px] opacity-75">' +
+              '<span class="mono">' + modePill + '</span>' +
+              '<span class="uppercase">' + th.style + '</span>' +
+            '</div>' +
           '</button>';
         }
-        grid.innerHTML = html;
+        grid.innerHTML = html || '<p class="col-span-full py-6 text-center text-xs text-slate-400">No themes match that combination—try clearing the search or switching filters.</p>';
 
-        var fBtns = document.querySelectorAll('.theme-filter-btn');
-        for (var j = 0; j < fBtns.length; j++) {
-          if (fBtns[j].getAttribute('data-theme-filter') === filter) {
-            fBtns[j].classList.add('bg-teal-400', 'text-slate-950');
-            fBtns[j].classList.remove('text-slate-400');
+        var countLbl = byId('themeMatchCountLabel');
+        if (countLbl) countLbl.textContent = 'Showing ' + count + ' of ' + THEMES.length + ' themes';
+
+        var mBtns = document.querySelectorAll('.theme-mode-btn');
+        for (var j = 0; j < mBtns.length; j++) {
+          if (mBtns[j].getAttribute('data-theme-mode') === modeFilter) {
+            mBtns[j].classList.add('bg-teal-400', 'text-slate-950');
+            mBtns[j].classList.remove('text-slate-400');
           } else {
-            fBtns[j].classList.remove('bg-teal-400', 'text-slate-950');
-            fBtns[j].classList.add('text-slate-400');
+            mBtns[j].classList.remove('bg-teal-400', 'text-slate-950');
+            mBtns[j].classList.add('text-slate-400');
+          }
+        }
+
+        var sBtns = document.querySelectorAll('.theme-style-btn');
+        for (var k = 0; k < sBtns.length; k++) {
+          if (sBtns[k].getAttribute('data-theme-style') === styleFilter) {
+            sBtns[k].classList.add('bg-teal-400', 'text-slate-950');
+            sBtns[k].classList.remove('text-slate-400');
+          } else {
+            sBtns[k].classList.remove('bg-teal-400', 'text-slate-950');
+            sBtns[k].classList.add('text-slate-400');
           }
         }
       }
@@ -2001,23 +2164,43 @@
         });
 
         byId('toggleThemeDrawerBtn').addEventListener('click', function () {
-          byId('themeDrawer').classList.toggle('hidden');
+          var drawer = byId('themeDrawer');
+          if (drawer) drawer.classList.toggle('hidden');
         });
+
         byId('closeThemeDrawerBtn').addEventListener('click', function () {
-          byId('themeDrawer').classList.add('hidden');
+          var drawer = byId('themeDrawer');
+          if (drawer) drawer.classList.add('hidden');
         });
+
         byId('randomThemeBtn').addEventListener('click', function () {
-          var rand = THEMES[Math.floor(Math.random() * THEMES.length)];
-          if (rand) {
-            state.themeId = rand.id;
+          var pick = THEMES[Math.floor(Math.random() * THEMES.length)];
+          if (pick) {
+            state.themeId = pick.id;
             renderAll();
           }
         });
 
-        var themeFilterBtns = document.querySelectorAll('.theme-filter-btn');
-        for (var tf = 0; tf < themeFilterBtns.length; tf++) {
-          themeFilterBtns[tf].addEventListener('click', function () {
-            state.themeFilter = this.getAttribute('data-theme-filter') || 'all';
+        var themeModeBtns = document.querySelectorAll('.theme-mode-btn');
+        for (var tm = 0; tm < themeModeBtns.length; tm++) {
+          themeModeBtns[tm].addEventListener('click', function () {
+            state.themeModeFilter = this.getAttribute('data-theme-mode') || 'all';
+            renderThemeGrid();
+          });
+        }
+
+        var themeStyleBtns = document.querySelectorAll('.theme-style-btn');
+        for (var ts = 0; ts < themeStyleBtns.length; ts++) {
+          themeStyleBtns[ts].addEventListener('click', function () {
+            state.themeStyleFilter = this.getAttribute('data-theme-style') || 'all';
+            renderThemeGrid();
+          });
+        }
+
+        var themeSearchEl = byId('themeSearchInput');
+        if (themeSearchEl) {
+          themeSearchEl.addEventListener('input', function () {
+            state.themeSearch = this.value || '';
             renderThemeGrid();
           });
         }
