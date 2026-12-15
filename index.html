@@ -318,19 +318,19 @@
           <button type="button" data-mph="8.5" data-dist="1.5" data-weeks="8" class="goal-preset-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition hover:border-teal-400">
             1.5 Mi @ 8.5 mph (8 Wks)
           </button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-        <!-- Target MPH -->
+        <!-- Specified Timeline (Weeks & Custom Deadline Date) -->
         <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
           <div class="mb-2 flex items-center justify-between text-xs">
-            <label for="goalMphInput" class="font-semibold text-teal-300">Target Speed (MPH)</label>
-            <span class="mono text-[10px] text-slate-500">5.0–13.0</span>
+            <label for="goalWeeksInput" class="font-semibold text-emerald-300">Timeline &amp; Deadline</label>
+            <span id="goalTargetDateBadge" class="mono text-[10px] text-slate-400">12 Wks</span>
           </div>
-          <div class="flex items-center gap-2.5">
-            <input id="goalMphInput" type="number" step="0.1" min="5.0" max="13.0" value="8.0" class="mono w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
-            <input id="goalMphSlider" type="range" step="0.1" min="5.0" max="13.0" value="8.0" class="w-full cursor-pointer" />
+          <div class="flex items-center gap-1.5">
+            <input id="goalWeeksInput" type="number" min="2" max="52" value="12" title="Number of Weeks" class="mono w-16 shrink-0 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+            <input id="goalDeadlineDateInput" type="date" value="2027-03-03" title="Custom Target Deadline Date" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-slate-200 focus:border-teal-400 focus:outline-none" />
+          </div>
+          <div class="mt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+            <span>Start:</span>
+            <input id="planStartDateInput" type="date" value="2026-12-09" title="Plan Start Date" class="mono rounded border border-slate-800 bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-slate-300 focus:border-teal-400 focus:outline-none" />
           </div>
         </div>
 
@@ -1233,12 +1233,23 @@
         return months[dt.getMonth()] + ' ' + dt.getDate();
       }
 
-      function calculateVDOT(distanceMeters, timeMinutes) {
-        if (distanceMeters <= 0 || timeMinutes <= 0) return 30;
-        var v = distanceMeters / timeMinutes;
-        var vo2 = -4.60 + 0.182258 * v + 0.000104 * v * v;
-        var pctMax = 0.8 + 0.1894393 * Math.exp(-0.012778 * timeMinutes) + 0.2989558 * Math.exp(-0.1932605 * timeMinutes);
-        return Math.max(20, Math.min(85, vo2 / Math.max(0.55, pctMax)));
+      function addDaysToIsoStr(dateStr, daysToAdd) {
+        var parts = (dateStr || '2026-12-09').split('-');
+        var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        dt.setDate(dt.getDate() + daysToAdd);
+        var y = dt.getFullYear();
+        var m = (dt.getMonth() + 1 < 10 ? '0' : '') + (dt.getMonth() + 1);
+        var d = (dt.getDate() < 10 ? '0' : '') + dt.getDate();
+        return y + '-' + m + '-' + d;
+      }
+
+      function diffWeeksBetweenIso(startIso, endIso) {
+        var p1 = (startIso || '2026-12-09').split('-');
+        var p2 = (endIso || '2027-03-03').split('-');
+        var d1 = new Date(parseInt(p1[0], 10), parseInt(p1[1], 10) - 1, parseInt(p1[2], 10));
+        var d2 = new Date(parseInt(p2[0], 10), parseInt(p2[1], 10) - 1, parseInt(p2[2], 10));
+        var diffDays = Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24));
+        return Math.max(2, Math.min(52, Math.round(diffDays / 7)));
       }
 
       function mphFromVDOT(vdot, distanceMiles) {
@@ -1291,6 +1302,7 @@
         var secInput = byId('goalMileSecInput');
         var distInput = byId('goalDistInput');
         var weeksInput = byId('goalWeeksInput');
+        var deadlineInput = byId('goalDeadlineDateInput');
         var startInput = byId('planStartDateInput');
 
         if (source === 'mphInput') {
@@ -1308,9 +1320,27 @@
           if (!isNaN(d1)) state.goalDist = Math.min(13.1, Math.max(0.25, d1));
         } else if (source === 'weeksInput') {
           var w1 = parseInt(weeksInput.value, 10);
-          if (!isNaN(w1)) state.goalWeeks = Math.min(36, Math.max(4, w1));
+          if (!isNaN(w1)) {
+            state.goalWeeks = Math.min(52, Math.max(2, w1));
+            state.goalDeadlineDate = addDaysToIsoStr(state.planStartDate, state.goalWeeks * 7);
+          }
+        } else if (source === 'deadlineDate') {
+          var chosenEnd = deadlineInput.value;
+          if (chosenEnd) {
+            state.goalDeadlineDate = chosenEnd;
+            state.goalWeeks = diffWeeksBetweenIso(state.planStartDate, state.goalDeadlineDate);
+          }
         } else if (source === 'startDate') {
           state.planStartDate = startInput.value || '2026-12-09';
+          if (state.goalDeadlineDate) {
+            state.goalWeeks = diffWeeksBetweenIso(state.planStartDate, state.goalDeadlineDate);
+          } else {
+            state.goalDeadlineDate = addDaysToIsoStr(state.planStartDate, state.goalWeeks * 7);
+          }
+        }
+
+        if (!state.goalDeadlineDate) {
+          state.goalDeadlineDate = addDaysToIsoStr(state.planStartDate, state.goalWeeks * 7);
         }
 
         mphInput.value = state.goalMph.toFixed(1);
@@ -1321,19 +1351,20 @@
         secInput.value = (mileSec % 60 < 10 ? '0' : '') + (mileSec % 60);
         distInput.value = state.goalDist.toFixed(1);
         weeksInput.value = state.goalWeeks;
+        deadlineInput.value = state.goalDeadlineDate;
         startInput.value = state.planStartDate;
 
         var totalTargetSec = (state.goalDist / state.goalMph) * 3600;
         var targetVdot = calculateVDOT(state.goalDist * 1609.344, totalTargetSec / 60);
         var paceStr = mphToPaceStr(state.goalMph);
         var totalStr = formatTime(totalTargetSec);
-        var targetDateLabel = addDaysToDateStr(state.planStartDate, state.goalWeeks * 7);
+        var targetDateLabel = addDaysToDateStr(state.goalDeadlineDate, 0);
 
         byId('headerBadgeMph').textContent = state.goalMph.toFixed(1);
         byId('headerGoalSummary').textContent =
           state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + paceStr + '/mi • ' + totalStr + ')';
         byId('headerDeadlineSummary').textContent = state.goalWeeks + ' Weeks (By ' + targetDateLabel + ')';
-        byId('goalTargetDateBadge').textContent = 'By ' + targetDateLabel;
+        byId('goalTargetDateBadge').textContent = state.goalWeeks + ' Wks • By ' + targetDateLabel;
         byId('goalTotalTimeDisplay').textContent = totalStr;
         byId('goalTargetVdotDisplay').textContent = targetVdot.toFixed(1);
         byId('kpiTargetVdot').textContent = targetVdot.toFixed(1);
@@ -1982,6 +2013,7 @@
         byId('goalMileSecInput').addEventListener('input', function () { syncGoalControls('mileTime'); renderAll(); });
         byId('goalDistInput').addEventListener('input', function () { syncGoalControls('distInput'); renderAll(); });
         byId('goalWeeksInput').addEventListener('input', function () { syncGoalControls('weeksInput'); renderAll(); });
+        byId('goalDeadlineDateInput').addEventListener('change', function () { syncGoalControls('deadlineDate'); renderAll(); });
         byId('planStartDateInput').addEventListener('change', function () { syncGoalControls('startDate'); renderAll(); });
 
         var presetBtns = document.querySelectorAll('.goal-preset-btn');
@@ -1990,6 +2022,7 @@
             state.goalMph = parseFloat(this.getAttribute('data-mph')) || 8.0;
             state.goalDist = parseFloat(this.getAttribute('data-dist')) || 3.0;
             state.goalWeeks = parseInt(this.getAttribute('data-weeks'), 10) || 12;
+            state.goalDeadlineDate = addDaysToIsoStr(state.planStartDate, state.goalWeeks * 7);
             renderAll();
           });
         }
