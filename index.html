@@ -199,9 +199,22 @@
       </div>
 
       <div class="flex flex-wrap items-center gap-2">
+        <!-- Main View Switcher -->
+        <div class="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
+          <button id="tabBtnRunning" type="button" class="main-nav-tab rounded-lg bg-teal-400 px-3 py-1.5 text-xs font-extrabold text-slate-950 transition">
+            Running Tracker
+          </button>
+          <button id="tabBtnStrength" type="button" class="main-nav-tab rounded-lg px-3 py-1.5 text-xs font-extrabold text-slate-400 transition hover:text-white">
+            Strength &amp; Weekly Split
+          </button>
+        </div>
+
         <button id="toggleThemeDrawerBtn" type="button" class="flex items-center gap-1.5 rounded-xl border border-teal-500/40 bg-teal-500/15 px-3 py-2 text-xs font-bold text-teal-300 transition hover:brightness-110">
           <span id="activeThemeDot" class="h-2.5 w-2.5 rounded-full" style="background:#2dd4bf;"></span>
           <span id="activeThemeLabel">Themes (140)</span>
+        </button>
+        <button id="toggleCollapseAllBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
+          Collapse All
         </button>
         <button id="exportJsonBtn" type="button" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-200 transition hover:bg-slate-800">
           Export JSON
@@ -270,6 +283,9 @@
       <div id="themeGrid" class="grid max-h-72 grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5"></div>
     </section>
 
+    <!-- RUNNING VIEW WRAPPER -->
+    <div id="runningViewSection" class="space-y-6">
+
     <!-- Backup Modal / Drawer -->
     <section id="backupDrawer" class="hidden rounded-2xl border border-teal-500/40 bg-slate-900/95 p-4 shadow-xl">
       <div class="mb-2 flex items-center justify-between">
@@ -294,9 +310,12 @@
       </div>
     </section>
 
+    <!-- ======================== VIEW 1: RUNNING TRACKER ======================== -->
+    <div id="runningViewContainer" class="space-y-6">
+
     <!-- 1. GOAL & TIMELINE CONFIGURATION BAR -->
     <section class="rounded-2xl border border-teal-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800/80 p-5 shadow-xl">
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
             <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
@@ -318,7 +337,53 @@
           <button type="button" data-mph="8.5" data-dist="1.5" data-weeks="8" class="goal-preset-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 font-mono text-[11px] font-semibold text-slate-300 transition hover:border-teal-400">
             1.5 Mi @ 8.5 mph (8 Wks)
           </button>
-        <!-- Specified Timeline (Weeks & Custom Deadline Date) -->
+          <button type="button" data-collapse-target="goalConfigBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">
+            Collapse
+          </button>
+        </div>
+      </div>
+
+      <div id="goalConfigBody" class="mt-4 border-t border-slate-800 pt-3.5">
+      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <!-- 1. Target Speed (MPH) + Slider -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <label for="goalMphInput" class="font-semibold text-teal-300">Goal Speed (MPH)</label>
+            <span class="mono text-[10px] text-slate-500">5.0 – 13.0</span>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <input id="goalMphInput" type="number" step="0.1" min="5.0" max="13.0" value="8.0" class="mono w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+            <input id="goalMphSlider" type="range" step="0.1" min="5.0" max="13.0" value="8.0" class="w-full cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- 2. 1-Mile Completion Time -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <span class="font-semibold text-amber-300">1-Mile Pace Target</span>
+            <span class="mono text-[10px] text-slate-500">Min : Sec</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <input id="goalMileMinInput" type="number" min="4" max="15" value="7" aria-label="Minutes" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+            <span class="mono font-bold text-slate-400">:</span>
+            <input id="goalMileSecInput" type="number" min="0" max="59" value="30" aria-label="Seconds" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- 3. Goal Distance -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+          <div class="mb-2 flex items-center justify-between text-xs">
+            <label for="goalDistInput" class="font-semibold text-indigo-300">Goal Distance (Mi)</label>
+            <div class="flex gap-1">
+              <button type="button" data-dist-quick="1.0" class="quick-dist-btn rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">1m</button>
+              <button type="button" data-dist-quick="1.5" class="quick-dist-btn rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">1.5m</button>
+              <button type="button" data-dist-quick="3.0" class="quick-dist-btn rounded border border-indigo-500/50 bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">3m</button>
+            </div>
+          </div>
+          <input id="goalDistInput" type="number" step="0.1" min="0.25" max="13.1" value="3.0" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
+        </div>
+
+        <!-- 4. Specified Timeline (Weeks & Custom Deadline Date) -->
         <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
           <div class="mb-2 flex items-center justify-between text-xs">
             <label for="goalWeeksInput" class="font-semibold text-emerald-300">Timeline &amp; Deadline</label>
@@ -334,45 +399,7 @@
           </div>
         </div>
 
-        <!-- 1-Mile Completion Time -->
-        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
-          <div class="mb-2 flex items-center justify-between text-xs">
-            <span class="font-semibold text-amber-300">1-Mile Pace Target</span>
-            <span class="mono text-[10px] text-slate-500">Min : Sec</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="goalMileMinInput" type="number" min="4" max="15" value="7" aria-label="Minutes" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
-            <span class="mono font-bold text-slate-400">:</span>
-            <input id="goalMileSecInput" type="number" min="0" max="59" value="30" aria-label="Seconds" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-center text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Goal Distance -->
-        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
-          <div class="mb-2 flex items-center justify-between text-xs">
-            <label for="goalDistInput" class="font-semibold text-indigo-300">Goal Distance (Mi)</label>
-            <div class="flex gap-1">
-              <button type="button" data-dist-quick="1.0" class="quick-dist-btn rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">1m</button>
-              <button type="button" data-dist-quick="1.5" class="quick-dist-btn rounded border border-slate-700 bg-slate-800 px-1.5 py-0.5 font-mono text-[10px] text-slate-300">1.5m</button>
-              <button type="button" data-dist-quick="3.0" class="quick-dist-btn rounded border border-indigo-500/50 bg-indigo-500/20 px-1.5 py-0.5 font-mono text-[10px] text-indigo-200">3m</button>
-            </div>
-          </div>
-          <input id="goalDistInput" type="number" step="0.1" min="0.25" max="13.1" value="3.0" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
-        </div>
-
-        <!-- Specified Timeline (Weeks & Start Date) -->
-        <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
-          <div class="mb-2 flex items-center justify-between text-xs">
-            <label for="goalWeeksInput" class="font-semibold text-emerald-300">Target Timeline (Wks)</label>
-            <span id="goalTargetDateBadge" class="mono text-[10px] text-slate-400">By Mar 03</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <input id="goalWeeksInput" type="number" min="4" max="36" value="12" class="mono w-20 rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none" />
-            <input id="planStartDateInput" type="date" value="2026-12-09" title="Plan Start Date" class="mono w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-semibold text-slate-200 focus:border-teal-400 focus:outline-none" />
-          </div>
-        </div>
-
-        <!-- Derived Finish Time & Feasibility -->
+        <!-- 5. Derived Finish Time & Feasibility -->
         <div class="rounded-xl border border-teal-500/30 bg-slate-950/90 p-3.5">
           <div class="mb-1 flex items-center justify-between text-xs">
             <span class="text-slate-400">Goal Finish Time:</span>
@@ -383,6 +410,7 @@
             <span id="timelineFeasibilityBadge" class="rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300">Achievable</span>
           </div>
         </div>
+      </div>
       </div>
     </section>
 
@@ -456,7 +484,7 @@
 
         <!-- Workout Logger / Editor Card -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
-          <div class="mb-4 flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="flex items-center gap-2 text-sm font-bold text-white">
                 <span class="h-2.5 w-2.5 rounded-full bg-teal-400"></span>
@@ -464,9 +492,15 @@
               </h2>
               <p class="mt-0.5 text-xs text-slate-400">Record date, time of day, difficulty (RPE), and soreness</p>
             </div>
-            <span id="loggedCountBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-teal-300">4 Runs</span>
+            <div class="flex items-center gap-1.5">
+              <span id="loggedCountBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2.5 py-1 text-xs font-semibold text-teal-300">4 Runs</span>
+              <button type="button" data-collapse-target="workoutLoggerBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">
+                Collapse
+              </button>
+            </div>
           </div>
 
+          <div id="workoutLoggerBody" class="mt-4 border-t border-slate-800 pt-3">
           <div id="editingBanner" class="mb-3 hidden items-center justify-between gap-2 rounded-xl border border-amber-500/40 bg-amber-500/15 px-3 py-2 text-xs font-semibold text-amber-200">
             <span id="editingBannerText">Editing Workout</span>
             <button id="cancelEditBtn" type="button" class="rounded-lg bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-slate-200 hover:bg-slate-800">Cancel</button>
@@ -640,11 +674,12 @@
               + Save Workout
             </button>
           </div>
+          </div>
         </div>
 
         <!-- Saved Workout History Card -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
-          <div class="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
               <h2 class="flex items-center gap-2 text-sm font-bold text-white">
                 <span class="h-2.5 w-2.5 rounded-full bg-indigo-400"></span>
@@ -652,9 +687,15 @@
               </h2>
               <p class="mt-0.5 text-xs text-slate-400">Click Edit to modify any run's date, time, difficulty, or soreness</p>
             </div>
-            <span id="avgSorenessBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-rose-300">Soreness: 4.3/10</span>
+            <div class="flex items-center gap-1.5">
+              <span id="avgSorenessBadge" class="mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-rose-300">Soreness: 4.3/10</span>
+              <button type="button" data-collapse-target="workoutHistoryBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">
+                Collapse
+              </button>
+            </div>
           </div>
 
+          <div id="workoutHistoryBody" class="mt-3 border-t border-slate-800 pt-3">
           <div id="workoutHistoryList" class="max-h-96 space-y-2.5 overflow-y-auto pr-1"></div>
 
           <!-- Engine VDOT Breakdown Footer -->
@@ -672,6 +713,7 @@
               <strong id="telemetryBaseVdot" class="mono text-sm text-emerald-300">33.1</strong>
             </div>
           </div>
+          </div>
         </div>
 
       </div>
@@ -681,7 +723,7 @@
 
         <!-- Trajectory Chart & Peer Comparison Card -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 id="chartTitle" class="text-sm font-bold text-white sm:text-base">
                 Adaptive Progression Trajectory vs. 8.0 MPH Goal
@@ -693,9 +735,13 @@
             <div class="flex items-center gap-3 text-xs">
               <span class="font-medium text-teal-300">● Projected MPH</span>
               <span class="font-medium text-amber-300">— <span id="chartTargetLegend">8.0 MPH Goal</span></span>
+              <button type="button" data-collapse-target="trajectoryBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">
+                Collapse
+              </button>
             </div>
           </div>
 
+          <div id="trajectoryBody" class="mt-3">
           <div class="relative h-64 w-full">
             <canvas id="progressionChart" class="block h-full w-full"></canvas>
           </div>
@@ -733,11 +779,12 @@
               </div>
             </div>
           </div>
+          </div>
         </div>
 
         <!-- Adaptive Week-by-Week Training Plan Generator -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
-          <div class="mb-3 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
                 <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
@@ -747,24 +794,237 @@
                 Auto-calibrated to close your VDOT gap over 12 weeks • Adjusts automatically when soreness ≥ 6/10
               </p>
             </div>
-            <div class="flex items-center gap-2">
-              <label for="legDaysSelect" class="text-[11px] font-medium text-slate-400">Leg Days/Wk:</label>
-              <select id="legDaysSelect" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none">
-                <option value="0">0 Days</option>
-                <option value="1">1 Day</option>
-                <option value="2" selected>2 Days</option>
-                <option value="3">3 Days</option>
-              </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5">
+                <label for="runsPerWeekSelect" class="text-[11px] font-medium text-slate-400">Runs/Wk:</label>
+                <select id="runsPerWeekSelect" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none">
+                  <option value="2">2 Runs</option>
+                  <option value="3">3 Runs</option>
+                  <option value="4" selected>4 Sessions</option>
+                  <option value="5">5 Sessions</option>
+                  <option value="6">6 Sessions</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="legDaysSelect" class="text-[11px] font-medium text-slate-400">Leg Days/Wk:</label>
+                <select id="legDaysSelect" class="rounded-lg border border-slate-700 bg-slate-950 px-2 py-1 text-xs font-semibold text-white focus:border-teal-400 focus:outline-none">
+                  <option value="0">0 Days</option>
+                  <option value="1">1 Day</option>
+                  <option value="2" selected>2 Days</option>
+                  <option value="3">3 Days</option>
+                </select>
+              </div>
+              <button type="button" data-collapse-target="weeklyPlanSectionBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">
+                Collapse
+              </button>
+            </div>
+          </div>
+
+          <div id="weeklyPlanSectionBody" class="mt-3 border-t border-slate-800 pt-3">
+          <!-- Collapsible Running Warm-Up Protocol -->
+          <div class="mb-3.5 rounded-xl border border-teal-500/30 bg-slate-950 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="mono rounded bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold text-teal-300">PRE-RUN WARM-UP</span>
+                <strong class="text-xs text-white">5–7 Min Dynamic Running &amp; Tendon Warm-Up</strong>
+              </div>
+              <button type="button" data-collapse-target="runningWarmupBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-teal-300 hover:text-white">
+                Collapse
+              </button>
+            </div>
+            <div id="runningWarmupBody" class="mt-2.5 grid grid-cols-1 gap-2 border-t border-slate-800/80 pt-2.5 text-xs sm:grid-cols-2">
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <strong class="block text-[11px] text-teal-300">1. Joint &amp; Glute Activation (3 min)</strong>
+                <p class="mt-0.5 text-[11px] text-slate-300">• 10 Cat-Cow + 8/side Hip Circles &amp; Leg Swings<br/>• 12 Bodyweight Glute Bridges (2s pause) + 15 Calf Raises</p>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <strong class="block text-[11px] text-amber-300">2. Treadmill Neuromuscular Ramp (3–4 min)</strong>
+                <p class="mt-0.5 text-[11px] text-slate-300">• 2 min brisk walk (3.5–4.0 mph) → 90s easy jog<br/>• Speed/Threshold days: 2 × 15s strides @ goal pace</p>
+              </div>
             </div>
           </div>
 
           <div id="recoveryAlertBox" class="mb-3.5 hidden rounded-xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200"></div>
           <div id="weekFilterBar" class="mb-3.5 flex flex-wrap gap-1.5"></div>
           <div id="weeklyPlanContainer" class="max-h-[640px] space-y-3.5 overflow-y-auto pr-1"></div>
+          </div>
         </div>
 
       </div>
     </div>
+    </div>
+    <!-- ======================== END RUNNING TRACKER ======================== -->
+
+    <!-- ======================== VIEW 2: STRENGTH & WEEKLY SPLIT ======================== -->
+    <div id="strengthViewContainer" class="hidden space-y-6">
+
+      <!-- Strength Program & Weekly Lifting Configurator -->
+      <section class="rounded-2xl border border-teal-500/30 bg-gradient-to-br from-slate-900 via-slate-900 to-slate-800/80 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="flex items-center gap-2 text-sm font-bold text-white sm:text-base">
+              <span class="h-2.5 w-2.5 rounded-full bg-indigo-400"></span>
+              Strength Training Configurator &amp; Weekly Run Pairing
+            </h2>
+            <p class="mt-0.5 text-xs text-slate-400">
+              Choose how many days per week to lift, pick which lifts to hit, set exercises per session, and auto-scale sets &amp; reps by training focus.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="strengthSplitBadge" class="mono rounded-full border border-teal-500/40 bg-teal-500/15 px-3 py-1 text-xs font-bold text-teal-300">
+              4 Lift Days/Wk • Hypertrophy (3×10–12)
+            </span>
+            <button type="button" data-collapse-target="strengthConfigBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">
+              Collapse
+            </button>
+          </div>
+        </div>
+
+        <div id="strengthConfigBody" class="mt-4 border-t border-slate-800 pt-3.5">
+        <!-- 4 Core Controls: Lift Days/Wk, Exercises/Session, Training Focus, Auto-Sync Run Pairing -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+            <div class="mb-2 flex items-center justify-between text-xs">
+              <label for="liftDaysPerWeekSelect" class="font-semibold text-teal-300">Lift Days / Week</label>
+              <span class="mono text-[10px] text-slate-500">1 – 6 Days</span>
+            </div>
+            <select id="liftDaysPerWeekSelect" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none">
+              <option value="1">1 Lift Day / Week</option>
+              <option value="2">2 Lift Days / Week</option>
+              <option value="3">3 Lift Days / Week (Push/Pull/Legs)</option>
+              <option value="4" selected>4 Lift Days / Week (PPL + Runner Prehab)</option>
+              <option value="5">5 Lift Days / Week (Upper/Lower + PPL)</option>
+              <option value="6">6 Lift Days / Week (2× PPL Split)</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+            <div class="mb-2 flex items-center justify-between text-xs">
+              <label for="exercisesPerSessionSelect" class="font-semibold text-amber-300">Exercises / Lift Session</label>
+              <span class="mono text-[10px] text-slate-500">Volume Cap</span>
+            </div>
+            <select id="exercisesPerSessionSelect" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none">
+              <option value="2">2 Exercises (Express / Peak Taper)</option>
+              <option value="3">3 Exercises (Focused Compound)</option>
+              <option value="4" selected>4 Exercises (Balanced Runner Lift)</option>
+              <option value="5">5 Exercises (Full Session)</option>
+              <option value="6">6 Exercises (High-Volume Split)</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-slate-800 bg-slate-950/90 p-3.5">
+            <div class="mb-2 flex items-center justify-between text-xs">
+              <label for="strengthFocusSelect" class="font-semibold text-indigo-300">Training Focus</label>
+              <span id="focusPrescriptionTag" class="mono text-[10px] text-slate-400">3–4 × 8–12</span>
+            </div>
+            <select id="strengthFocusSelect" class="w-full rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-sm font-bold text-white focus:border-teal-400 focus:outline-none">
+              <option value="strength">Strength (Heavy • 4×4–6 reps • 2.5m rest)</option>
+              <option value="hypertrophy" selected>Hypertrophy (Muscle • 3×10–12 reps • 90s rest)</option>
+              <option value="power">Runner Power &amp; Speed (4×5–6 explosive • 2m rest)</option>
+              <option value="endurance">Muscular Endurance / Prehab (3×15–20 • 45s rest)</option>
+            </select>
+          </div>
+
+          <div class="rounded-xl border border-teal-500/30 bg-slate-950/90 p-3.5">
+            <div class="mb-1 flex items-center justify-between text-xs">
+              <span class="font-semibold text-emerald-300">Weekly Balance Check</span>
+              <span id="strengthRecoveryTipBadge" class="mono text-[10px] text-teal-400">Smart Split</span>
+            </div>
+            <p id="strengthWeeklyGuidance" class="mt-1 text-xs leading-relaxed text-slate-300">
+              Heavy Legs are scheduled away from Speed Intervals so your legs stay fresh for 8.0+ mph reps.
+            </p>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- 7-Day Coordinated Weekly Run + Lift Schedule (Customizable Lift per Day) -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-bold text-white sm:text-base">
+              7-Day Coordinated Weekly Schedule (Customize Each Day's Lift)
+            </h3>
+            <p class="text-xs text-slate-400">
+              Change the lift dropdown on any day to customize which lifts you hit—paired automatically with your weekly runs.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="autoAlignLiftsBtn" type="button" class="rounded-xl border border-teal-500/40 bg-teal-500/15 px-3 py-1.5 text-xs font-bold text-teal-300 hover:brightness-110">
+              Auto-Optimize Lift Days Around Runs
+            </button>
+            <button type="button" data-collapse-target="weeklyCoordinatedBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1.5 text-[11px] font-bold text-slate-300 hover:text-white">
+              Collapse
+            </button>
+          </div>
+        </div>
+
+        <div id="weeklyCoordinatedBody" class="mt-3.5 border-t border-slate-800 pt-3">
+          <div id="weeklyCoordinatedGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4"></div>
+        </div>
+      </section>
+
+      <!-- Split Routine Builder & Exercise Compatibility Scorer -->
+      <section class="rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-xl">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-bold text-white sm:text-base">
+              Lift Routines, Warm-Up, Sets/Reps &amp; Exercise Compatibility Scorer
+            </h3>
+            <p class="text-xs text-slate-400">
+              Includes a split-specific warm-up protocol plus compatibility scoring from <strong class="text-emerald-300">Doable</strong> to <strong class="text-rose-300">Not Working for Me</strong>.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Split Selector Pills -->
+            <div id="strengthSplitTabs" class="flex flex-wrap gap-1.5"></div>
+            <button type="button" data-collapse-target="strengthRoutinesBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-bold text-slate-300 hover:text-white">
+              Collapse
+            </button>
+          </div>
+        </div>
+
+        <div id="strengthRoutinesBody" class="mt-3.5 border-t border-slate-800 pt-3">
+          <!-- Split-Specific Strength Warm-Up Card -->
+          <div class="mb-4 rounded-xl border border-indigo-500/30 bg-slate-950 p-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="mono rounded bg-indigo-500/15 px-2 py-0.5 text-[10px] font-bold text-indigo-300">LIFT WARM-UP</span>
+                <strong id="strengthWarmupTitle" class="text-xs text-white">Pre-Lift Mobility &amp; Ramp-Up Protocol</strong>
+              </div>
+              <button type="button" data-collapse-target="strengthWarmupBody" class="collapse-toggle-btn rounded-lg border border-slate-700 bg-slate-900 px-2.5 py-1 text-[11px] font-bold text-indigo-300 hover:text-white">
+                Collapse
+              </button>
+            </div>
+            <div id="strengthWarmupBody" class="mt-2.5 grid grid-cols-1 gap-2 border-t border-slate-800/80 pt-2.5 text-xs sm:grid-cols-2">
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <strong class="block text-[11px] text-indigo-300">1. Dynamic Mobility &amp; Joint Prep (4 min)</strong>
+                <p id="strengthWarmupMobility" class="mt-0.5 text-[11px] text-slate-300">• 90/90 hip switches, world's greatest stretch × 5/side, banded glute bridges × 12</p>
+              </div>
+              <div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5">
+                <strong class="block text-[11px] text-amber-300">2. Progressive Pyramid Ramp-Up Sets (3 min)</strong>
+                <p id="strengthWarmupRamp" class="mt-0.5 text-[11px] text-slate-300">• First compound lift: 8 reps @ 50% → 4 reps @ 70% → 2 reps @ 85% working weight</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Custom Exercise to Active Split -->
+          <div class="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/90 p-3">
+            <input id="newExerciseNameInput" type="text" placeholder="Add exercise (e.g., Bulgarian Split Squat, Cable Row)..." class="min-w-[220px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none" />
+            <input id="newExerciseAltInput" type="text" placeholder="Optional swap if not working (e.g., Step-Ups)..." class="min-w-[200px] flex-1 rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-white focus:border-teal-400 focus:outline-none" />
+            <button id="addCustomExerciseBtn" type="button" class="rounded-lg bg-gradient-to-r from-teal-400 to-emerald-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950 hover:brightness-110">
+              + Add Exercise
+            </button>
+          </div>
+
+          <!-- Exercise List for Selected Split -->
+          <div id="strengthExercisesContainer" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+    </div>
+    <!-- ======================== END STRENGTH & WEEKLY SPLIT ======================== -->
   </main>
 
   <script>
@@ -790,188 +1050,178 @@
       var MID_BASES = [
         { name: 'Dusty Slate', page: '#334155', header: 'rgba(51,65,85,0.96)', card: '#3f4f66', alt: '#4c5e78', input: '#273344', border: '#5e7391', bInput: '#758dad', text: '#f8fafc', sec: '#e2e8f0', muted: '#cbd5e1', grid: '#475870' },
         { name: 'Sage Stone', page: '#37473e', header: 'rgba(55,71,62,0.96)', card: '#44574c', alt: '#51665a', input: '#2b3831', border: '#657d6f', bInput: '#7c9687', text: '#f5faf7', sec: '#dcebe2', muted: '#bfd4c8', grid: '#4c6155' },
-        { name: 'Coastal Steel', page: '#314759', header: 'rgba(49,71,89,0.96)', card: '#3d576d', alt: '#496780', input: '#253746', border: '#5c7f9c', bInput: '#7399b8', text: '#f5faff', sec: '#dceaf5', muted: '#bed4e6', grid: '#456178' },
-        { name: 'Weathered Taupe', page: '#47403a', header: 'rgba(71,64,58,0.96)', card: '#574e47', alt: '#665c54', input: '#38322d', border: '#7d7167', bInput: '#96887c', text: '#faf7f5', sec: '#ebe3dc', muted: '#d4c8be', grid: '#61574f' },
-        { name: 'Misty Pine', page: '#334a46', header: 'rgba(51,74,70,0.96)', card: '#3f5b56', alt: '#4b6b65', input: '#273a36', border: '#5e827b', bInput: '#759c94', text: '#f5fcfb', sec: '#dcf0ed', muted: '#bedbd6', grid: '#476660' },
-        { name: 'Warm Clay', page: '#523d33', header: 'rgba(82,61,51,0.96)', card: '#634a3e', alt: '#735648', input: '#402f27', border: '#8c6a5a', bInput: '#a6806e', text: '#fcf7f5', sec: '#f0e0d8', muted: '#d9c2b6', grid: '#6e5245' }
+        { name: 'Coastal Steel', page: '#2f4554', header: 'rgba(47,69,84,0.96)', card: '#3b5566', alt: '#476578', input: '#243642', border: '#5a7d94', bInput: '#7097b0', text: '#f4f9fc', sec: '#d8e8f2', muted: '#b8d1e0', grid: '#436073' },
+        { name: 'Weathered Taupe', page: '#473f39', header: 'rgba(71,63,57,0.96)', card: '#574d46', alt: '#665b53', input: '#38312c', border: '#7d7066', bInput: '#96887c', text: '#faf7f5', sec: '#ebe3dc', muted: '#d4c8be', grid: '#61564e' },
+        { name: 'Misty Pine', page: '#2e4742', header: 'rgba(46,71,66,0.96)', card: '#395751', alt: '#456962', input: '#233834', border: '#58827a', bInput: '#6e9c93', text: '#f4faf9', sec: '#d8ebe7', muted: '#b8d4ce', grid: '#41635c' },
+        { name: 'Harbor Pewter', page: '#3d424a', header: 'rgba(61,66,74,0.96)', card: '#4b515c', alt: '#59606e', input: '#30343b', border: '#6e7685', bInput: '#868f9e', text: '#f7f8fa', sec: '#e2e5eb', muted: '#c7ccd6', grid: '#545b66' }
       ];
 
       var LIGHT_BASES = [
-        { name: 'Crisp Chalk', page: '#f1f5f9', header: 'rgba(241,245,249,0.96)', card: '#ffffff', alt: '#e2e8f0', input: '#f8fafc', border: '#cbd5e1', bInput: '#94a3b8', text: '#0f172a', sec: '#334155', muted: '#64748b', grid: '#e2e8f0' },
-        { name: 'Warm Sand', page: '#f5efe6', header: 'rgba(245,239,230,0.96)', card: '#fcf9f4', alt: '#ebe1d3', input: '#f9f5ee', border: '#d9cbb8', bInput: '#b8a58e', text: '#292218', sec: '#544736', muted: '#82715b', grid: '#e6dccd' },
-        { name: 'Soft Sage', page: '#edf3ef', header: 'rgba(237,243,239,0.96)', card: '#f8fcf9', alt: '#dfeae2', input: '#f3f8f4', border: '#c2d4c7', bInput: '#9ab3a1', text: '#1a2920', sec: '#3d5747', muted: '#688573', grid: '#d5e3d9' },
-        { name: 'Glacier Sky', page: '#ebf2f7', header: 'rgba(235,242,247,0.96)', card: '#f8fbfd', alt: '#dce7f0', input: '#f2f7fa', border: '#bfd1e0', bInput: '#96b0c7', text: '#162636', sec: '#385169', muted: '#627d96', grid: '#d3e0eb' },
-        { name: 'Seafoam Breeze', page: '#eaf5f3', header: 'rgba(234,245,243,0.96)', card: '#f7fcfb', alt: '#d9ece8', input: '#f0f9f7', border: '#b8d9d2', bInput: '#8eb8af', text: '#132b27', sec: '#325952', muted: '#5d8780', grid: '#cfe6e1' },
-        { name: 'Ivory Cream', page: '#f7f4ec', header: 'rgba(247,244,236,0.96)', card: '#fdfcf8', alt: '#ede7d8', input: '#faf8f2', border: '#dfd7c3', bInput: '#bfb49b', text: '#29251b', sec: '#544c38', muted: '#82775c', grid: '#ebe5d5' }
+        { name: 'Crisp Paper', page: '#f8fafc', header: 'rgba(248,250,252,0.96)', card: '#ffffff', alt: '#f1f5f9', input: '#f8fafc', border: '#cbd5e1', bInput: '#94a3b8', text: '#0f172a', sec: '#334155', muted: '#64748b', grid: '#e2e8f0' },
+        { name: 'Warm Sand', page: '#f7f3eb', header: 'rgba(247,243,235,0.96)', card: '#fdfbf7', alt: '#efe9dc', input: '#f7f3eb', border: '#dcd2be', bInput: '#b8aa90', text: '#292218', sec: '#4a3f30', muted: '#7a6c58', grid: '#e8e0cf' },
+        { name: 'Sage Mist', page: '#eef5f0', header: 'rgba(238,245,240,0.96)', card: '#f8fcf9', alt: '#e1ede5', input: '#eef5f0', border: '#c2d9ca', bInput: '#94b8a1', text: '#14291d', sec: '#2c4a39', muted: '#577a66', grid: '#d5e6db' },
+        { name: 'Sky Frost', page: '#edf4fa', header: 'rgba(237,244,250,0.96)', card: '#f7fbff', alt: '#dfeaf5', input: '#edf4fa', border: '#bfd4e8', bInput: '#8fb1d1', text: '#102438', sec: '#284563', muted: '#537394', grid: '#d3e2f0' },
+        { name: 'Ivory Cream', page: '#faf7f0', header: 'rgba(250,247,240,0.96)', card: '#fffdf9', alt: '#f2ece1', input: '#faf7f0', border: '#e0d6c3', bInput: '#bdaf96', text: '#2b2419', sec: '#4d4130', muted: '#7d6f5a', grid: '#ebe3d3' },
+        { name: 'Misty Aqua', page: '#ebf7f7', header: 'rgba(235,247,247,0.96)', card: '#f7fcfc', alt: '#dcf0f0', input: '#ebf7f7', border: '#bae0e0', bInput: '#88bfbf', text: '#0f2b2b', sec: '#254d4d', muted: '#527d7d', grid: '#cee8e8' }
       ];
 
-      var ACCENT_PALETTES = [
-        { tag: 'Sharp Cobalt & Amber', style: 'strong', a1: '#38bdf8', a2: '#f59e0b', aText: '#05080f', a1Light: '#0284c7', a2Light: '#d97706', goal: '#f59e0b', goalLight: '#d97706' },
-        { tag: 'Vibrant Emerald & Gold', style: 'vibrant', a1: '#10b981', a2: '#eab308', aText: '#04120c', a1Light: '#059669', a2Light: '#ca8a04', goal: '#eab308', goalLight: '#ca8a04' },
-        { tag: 'Calm Sage & Sand', style: 'calm', a1: '#7ca39b', a2: '#bfa37a', aText: '#0e1211', a1Light: '#4d786f', a2Light: '#8c6f47', goal: '#bfa37a', goalLight: '#8c6f47' },
-        { tag: 'Soft Pastel Sky & Mint', style: 'soft', a1: '#93c5fd', a2: '#86efac', aText: '#0b1320', a1Light: '#3b82f6', a2Light: '#22c55e', goal: '#fde047', goalLight: '#eab308' }
+      var ACCENT_STYLES = [
+        { key: 'strong', suffix: 'Sharp', darkA1: '#38bdf8', darkA2: '#fbbf24', darkTxt: '#05080d', lightA1: '#0369a1', lightA2: '#b45309', lightTxt: '#ffffff' },
+        { key: 'vibrant', suffix: 'Vibrant', darkA1: '#10b981', darkA2: '#f59e0b', darkTxt: '#04120c', lightA1: '#047857', lightA2: '#d97706', lightTxt: '#ffffff' },
+        { key: 'calm', suffix: 'Calm', darkA1: '#7ca39b', darkA2: '#bfa37a', darkTxt: '#0e1116', lightA1: '#4d736b', lightA2: '#8c7049', lightTxt: '#ffffff' },
+        { key: 'soft', suffix: 'Soft', darkA1: '#93c5fd', darkA2: '#fde68a', darkTxt: '#0f172a', lightA1: '#3b82f6', lightA2: '#d97706', lightTxt: '#ffffff' }
       ];
 
       var HOLIDAY_THEMES = [
-        // 1. Christmas (5)
-        { id: 'hol-xmas-1', mode: 'dark', category: 'holiday', holiday: 'Christmas', style: 'vibrant', name: 'Christmas • Evergreen & Holly', page: '#07140d', header: 'rgba(7,20,13,0.96)', card: '#0e2418', alt: '#163625', input: '#040d08', border: '#214d35', bInput: '#306e4c', text: '#f2faf5', sec: '#c7e3d2', muted: '#7fa890', grid: '#153323', a1: '#34d399', a2: '#e11d48', aText: '#04120a', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-xmas-2', mode: 'dark', category: 'holiday', holiday: 'Christmas', style: 'calm', name: 'Christmas • Silent Night & Gold', page: '#08101c', header: 'rgba(8,16,28,0.96)', card: '#101d33', alt: '#182b4a', input: '#050b14', border: '#243e69', bInput: '#345894', text: '#f5f8fc', sec: '#cbd8ed', muted: '#8197ba', grid: '#172947', a1: '#fbbf24', a2: '#93c5fd', aText: '#08101c', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-xmas-3', mode: 'dark', category: 'holiday', holiday: 'Christmas', style: 'strong', name: 'Christmas • Fireside Cranberry', page: '#170a0d', header: 'rgba(23,10,13,0.96)', card: '#261116', alt: '#381a21', input: '#100608', border: '#522630', bInput: '#733644', text: '#fcf2f4', sec: '#e6c5cc', muted: '#ab7e88', grid: '#361920', a1: '#fb7185', a2: '#34d399', aText: '#170a0d', goal: '#fcd34d', glow: 'none' },
-        { id: 'hol-xmas-4', mode: 'light', category: 'holiday', holiday: 'Christmas', style: 'soft', name: 'Christmas • Peppermint Frost', page: '#f7f3f4', header: 'rgba(247,243,244,0.96)', card: '#ffffff', alt: '#ede3e5', input: '#faf7f8', border: '#decace', bInput: '#bfa3a9', text: '#261418', sec: '#54333a', muted: '#855c65', grid: '#ebe1e3', a1: '#be123c', a2: '#15803d', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-        { id: 'hol-xmas-5', mode: 'light', category: 'holiday', holiday: 'Christmas', style: 'calm', name: 'Christmas • Winter Pine & Snow', page: '#eff5f2', header: 'rgba(239,245,242,0.96)', card: '#fafdfc', alt: '#dfece6', input: '#f4faf7', border: '#bfd6cc', bInput: '#94b5a7', text: '#142920', sec: '#335747', muted: '#5e8574', grid: '#d5e6de', a1: '#15803d', a2: '#b45309', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-
-        // 2. Halloween (5)
-        { id: 'hol-hw-1', mode: 'dark', category: 'holiday', holiday: 'Halloween', style: 'strong', name: 'Halloween • Midnight Pumpkin', page: '#0c090d', header: 'rgba(12,9,13,0.96)', card: '#18121a', alt: '#251c29', input: '#070508', border: '#3a2b40', bInput: '#523d59', text: '#faf5fc', sec: '#dcd0e0', muted: '#9987a1', grid: '#241b26', a1: '#f97316', a2: '#a855f7', aText: '#0c090d', goal: '#f97316', glow: 'none' },
-        { id: 'hol-hw-2', mode: 'dark', category: 'holiday', holiday: 'Halloween', style: 'vibrant', name: 'Halloween • Witching Moss & Lime', page: '#0a0f0b', header: 'rgba(10,15,11,0.96)', card: '#131d15', alt: '#1d2b20', input: '#060a07', border: '#2b402f', bInput: '#3e5c44', text: '#f2faf3', sec: '#c7e0cc', muted: '#80a387', grid: '#1b291e', a1: '#84cc16', a2: '#fb923c', aText: '#0a0f0b', goal: '#84cc16', glow: 'none' },
-        { id: 'hol-hw-3', mode: 'mid', category: 'holiday', holiday: 'Halloween', style: 'calm', name: 'Halloween • Haunted Fog & Candle', page: '#2f3238', header: 'rgba(47,50,56,0.96)', card: '#3c4047', alt: '#494e57', input: '#24262b', border: '#5c626e', bInput: '#737b8a', text: '#f8fafc', sec: '#e2e8f0', muted: '#cbd5e1', grid: '#454952', a1: '#fbbf24', a2: '#cbd5e1', aText: '#111214', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-hw-4', mode: 'dark', category: 'holiday', holiday: 'Halloween', style: 'soft', name: 'Halloween • Twilight Potion', page: '#100b1a', header: 'rgba(16,11,26,0.96)', card: '#1c132e', alt: '#291c42', input: '#0a0712', border: '#3e2b63', bInput: '#573d8a', text: '#f6f2fc', sec: '#d6c9ed', muted: '#9683b8', grid: '#271b3d', a1: '#c084fc', a2: '#2dd4bf', aText: '#100b1a', goal: '#fb923c', glow: 'none' },
-        { id: 'hol-hw-5', mode: 'light', category: 'holiday', holiday: 'Halloween', style: 'calm', name: 'Halloween • Harvest Spiced Latte', page: '#f7f1eb', header: 'rgba(247,241,235,0.96)', card: '#fdfaf7', alt: '#ede1d5', input: '#faf5f0', border: '#decab8', bInput: '#bfa38a', text: '#291c12', sec: '#573e2b', muted: '#876952', grid: '#ebe0d5', a1: '#c2410c', a2: '#6d28d9', aText: '#ffffff', goal: '#c2410c', glow: 'none' },
-
-        // 3. Thanksgiving (5)
-        { id: 'hol-tg-1', mode: 'dark', category: 'holiday', holiday: 'Thanksgiving', style: 'strong', name: 'Thanksgiving • Hearth & Maple', page: '#17100b', header: 'rgba(23,16,11,0.96)', card: '#261a12', alt: '#362519', input: '#100b07', border: '#4f3624', bInput: '#6e4b33', text: '#faf3ed', sec: '#e0cfc1', muted: '#a68e7b', grid: '#36261a', a1: '#ea580c', a2: '#eab308', aText: '#ffffff', goal: '#eab308', glow: 'none' },
-        { id: 'hol-tg-2', mode: 'mid', category: 'holiday', holiday: 'Thanksgiving', style: 'calm', name: 'Thanksgiving • Golden Wheat & Sage', page: '#454132', header: 'rgba(69,65,50,0.96)', card: '#544f3d', alt: '#635d48', input: '#363327', border: '#7a7359', bInput: '#948b6c', text: '#faf8f0', sec: '#e8e4d3', muted: '#d1ccb6', grid: '#5e5844', a1: '#facc15', a2: '#a7f3d0', aText: '#14130e', goal: '#facc15', glow: 'none' },
-        { id: 'hol-tg-3', mode: 'dark', category: 'holiday', holiday: 'Thanksgiving', style: 'vibrant', name: 'Thanksgiving • Spiced Cider & Plum', page: '#170e12', header: 'rgba(23,14,18,0.96)', card: '#26171e', alt: '#36212b', input: '#0f090c', border: '#4f303f', bInput: '#6e4358', text: '#faf2f5', sec: '#e0c5d0', muted: '#a68291', grid: '#36202a', a1: '#d97706', a2: '#e879f9', aText: '#170e12', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-tg-4', mode: 'light', category: 'holiday', holiday: 'Thanksgiving', style: 'calm', name: 'Thanksgiving • Autumn Linen & Ochre', page: '#f6f1e7', header: 'rgba(246,241,231,0.96)', card: '#fcfaf5', alt: '#ebe2d1', input: '#faf6ee', border: '#dbd0ba', bInput: '#baab8f', text: '#2b2214', sec: '#57472d', muted: '#877352', grid: '#e8dfd0', a1: '#b45309', a2: '#4d7c0f', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-        { id: 'hol-tg-5', mode: 'light', category: 'holiday', holiday: 'Thanksgiving', style: 'soft', name: 'Thanksgiving • Cranberry & Rosemary', page: '#f5f2ef', header: 'rgba(245,242,239,0.96)', card: '#fcfbfa', alt: '#e8e2dc', input: '#f9f7f5', border: '#d4cbc3', bInput: '#b0a397', text: '#261e1a', sec: '#52423a', muted: '#806d63', grid: '#e6e0da', a1: '#9f1239', a2: '#3f6212', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-
-        // 4. New Year's Eve (5)
-        { id: 'hol-nye-1', mode: 'dark', category: 'holiday', holiday: 'New Year', style: 'strong', name: 'New Year • Midnight Tuxedo & Gold', page: '#08080a', header: 'rgba(8,8,10,0.96)', card: '#121216', alt: '#1c1c22', input: '#040405', border: '#2c2c36', bInput: '#424252', text: '#fafaf9', sec: '#d6d3d1', muted: '#8c8987', grid: '#1c1c21', a1: '#eab308', a2: '#f8fafc', aText: '#08080a', goal: '#eab308', glow: 'none' },
-        { id: 'hol-nye-2', mode: 'dark', category: 'holiday', holiday: 'New Year', style: 'soft', name: 'New Year • Champagne Sparkle', page: '#14120e', header: 'rgba(20,18,14,0.96)', card: '#211e17', alt: '#302c22', input: '#0d0c09', border: '#453f30', bInput: '#615943', text: '#faf8f2', sec: '#ded9c8', muted: '#9e9882', grid: '#2e2a20', a1: '#fde047', a2: '#cbd5e1', aText: '#14120e', goal: '#fde047', glow: 'none' },
-        { id: 'hol-nye-3', mode: 'dark', category: 'holiday', holiday: 'New Year', style: 'vibrant', name: 'New Year • Velvet Countdown', page: '#0e0b17', header: 'rgba(14,11,23,0.96)', card: '#181326', alt: '#241d38', input: '#09070f', border: '#362c54', bInput: '#4c3e75', text: '#f6f5fa', sec: '#d2cee0', muted: '#8e88a6', grid: '#221b36', a1: '#38bdf8', a2: '#fbbf24', aText: '#0e0b17', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-nye-4', mode: 'mid', category: 'holiday', holiday: 'New Year', style: 'calm', name: 'New Year • Platinum & Slate', page: '#353a45', header: 'rgba(53,58,69,0.96)', card: '#424856', alt: '#4f5666', input: '#292d36', border: '#636c80', bInput: '#7b869e', text: '#f8fafc', sec: '#e2e8f0', muted: '#cbd5e1', grid: '#4a5161', a1: '#f8fafc', a2: '#7dd3fc', aText: '#0f1115', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-nye-5', mode: 'light', category: 'holiday', holiday: 'New Year', style: 'strong', name: 'New Year • Crisp Morning Resolution', page: '#f4f5f7', header: 'rgba(244,245,247,0.96)', card: '#ffffff', alt: '#e5e7eb', input: '#f9fafb', border: '#d1d5db', bInput: '#9ca3af', text: '#111827', sec: '#374151', muted: '#6b7280', grid: '#e5e7eb', a1: '#111827', a2: '#ca8a04', aText: '#ffffff', goal: '#ca8a04', glow: 'none' },
-
-        // 5. Valentine's Day (5)
-        { id: 'hol-val-1', mode: 'dark', category: 'holiday', holiday: 'Valentine', style: 'strong', name: 'Valentine • Velvet Noir & Rose', page: '#140a0e', header: 'rgba(20,10,14,0.96)', card: '#211118', alt: '#301923', input: '#0d0609', border: '#472534', bInput: '#66364b', text: '#fcf4f7', sec: '#e3c8d3', muted: '#a68090', grid: '#2e1821', a1: '#fb7185', a2: '#f5d0fe', aText: '#140a0e', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-val-2', mode: 'dark', category: 'holiday', holiday: 'Valentine', style: 'calm', name: 'Valentine • Dark Truffle & Blush', page: '#171011', header: 'rgba(23,16,17,0.96)', card: '#261b1c', alt: '#362628', input: '#100b0c', border: '#4f383b', bInput: '#6e4e52', text: '#faf4f5', sec: '#e0cccf', muted: '#a3868a', grid: '#332426', a1: '#f472b6', a2: '#fcd34d', aText: '#171011', goal: '#fcd34d', glow: 'none' },
-        { id: 'hol-val-3', mode: 'mid', category: 'holiday', holiday: 'Valentine', style: 'soft', name: 'Valentine • Dusty Mauve & Gold', page: '#4a3843', header: 'rgba(74,56,67,0.96)', card: '#594451', alt: '#69505f', input: '#3b2c35', border: '#826476', bInput: '#9c7a8e', text: '#fcf5f9', sec: '#eddce6', muted: '#d6bfd0', grid: '#634b5a', a1: '#f9a8d4', a2: '#fde047', aText: '#140d17', goal: '#fde047', glow: 'none' },
-        { id: 'hol-val-4', mode: 'light', category: 'holiday', holiday: 'Valentine', style: 'vibrant', name: 'Valentine • Soft Peony & Cream', page: '#faf3f5', header: 'rgba(250,243,245,0.96)', card: '#ffffff', alt: '#f2e1e6', input: '#fcf7f9', border: '#e3c8d0', bInput: '#c49fa9', text: '#2e161d', sec: '#5e3440', muted: '#8f5e6c', grid: '#efe0e4', a1: '#e11d48', a2: '#be185d', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-        { id: 'hol-val-5', mode: 'light', category: 'holiday', holiday: 'Valentine', style: 'soft', name: 'Valentine • Champagne Rosewater', page: '#f8f3f1', header: 'rgba(248,243,241,0.96)', card: '#fdfbfa', alt: '#ede2de', input: '#fbf8f7', border: '#decbc5', bInput: '#bfa59d', text: '#2b1d19', sec: '#594039', muted: '#876b63', grid: '#ebe1de', a1: '#be123c', a2: '#b45309', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-
-        // 6. St. Patrick's Day (5)
-        { id: 'hol-stp-1', mode: 'dark', category: 'holiday', holiday: "St. Patrick's", style: 'vibrant', name: "St. Patrick's • Emerald Isle & Gold", page: '#06140c', header: 'rgba(6,20,12,0.96)', card: '#0d2617', alt: '#143822', input: '#040d08', border: '#1e5233', bInput: '#2b7348', text: '#f0faf4', sec: '#c2e3cf', muted: '#78a88b', grid: '#133320', a1: '#22c55e', a2: '#eab308', aText: '#06140c', goal: '#eab308', glow: 'none' },
-        { id: 'hol-stp-2', mode: 'dark', category: 'holiday', holiday: "St. Patrick's", style: 'soft', name: "St. Patrick's • Celtic Clover & Mint", page: '#091410', header: 'rgba(9,20,16,0.96)', card: '#12261f', alt: '#1a382e', input: '#060d0a', border: '#275243', bInput: '#37735e', text: '#f0faf7', sec: '#c2e3d8', muted: '#7aa899', grid: '#18332a', a1: '#34d399', a2: '#a3e635', aText: '#091410', goal: '#fde047', glow: 'none' },
-        { id: 'hol-stp-3', mode: 'mid', category: 'holiday', holiday: "St. Patrick's", style: 'calm', name: "St. Patrick's • Irish Moss & Peat", page: '#344738', header: 'rgba(52,71,56,0.96)', card: '#405745', alt: '#4c6652', input: '#28382c', border: '#5f7d65', bInput: '#76967d', text: '#f4faf5', sec: '#dcebe0', muted: '#bfd4c4', grid: '#47614d', a1: '#86efac', a2: '#fde047', aText: '#0f120e', goal: '#fde047', glow: 'none' },
-        { id: 'hol-stp-4', mode: 'light', category: 'holiday', holiday: "St. Patrick's", style: 'vibrant', name: "St. Patrick's • Meadow Clover", page: '#edf7f0', header: 'rgba(237,247,240,0.96)', card: '#f8fcf9', alt: '#d9ede0', input: '#f2faf5', border: '#b8d9c3', bInput: '#8eb89c', text: '#122b1b', sec: '#2e593e', muted: '#5a876b', grid: '#cfe6d7', a1: '#16a34a', a2: '#ca8a04', aText: '#ffffff', goal: '#ca8a04', glow: 'none' },
-        { id: 'hol-stp-5', mode: 'light', category: 'holiday', holiday: "St. Patrick's", style: 'calm', name: "St. Patrick's • Highlands Mist", page: '#f0f5f2', header: 'rgba(240,245,242,0.96)', card: '#fafdfc', alt: '#dfe8e3', input: '#f5f9f7', border: '#c2d1c9', bInput: '#98ada2', text: '#18261f', sec: '#3b5246', muted: '#658072', grid: '#d5e0da', a1: '#15803d', a2: '#0f766e', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-
-        // 7. Easter / Spring (5)
-        { id: 'hol-eas-1', mode: 'light', category: 'holiday', holiday: 'Easter', style: 'soft', name: 'Easter • Pastel Lavender & Mint', page: '#f3f1f8', header: 'rgba(243,241,248,0.96)', card: '#fbfafd', alt: '#e4e0f0', input: '#f7f5fb', border: '#ccc4e0', bInput: '#a69bc4', text: '#211c30', sec: '#473e61', muted: '#746991', grid: '#dfdbed', a1: '#7c3aed', a2: '#10b981', aText: '#ffffff', goal: '#d97706', glow: 'none' },
-        { id: 'hol-eas-2', mode: 'light', category: 'holiday', holiday: 'Easter', style: 'vibrant', name: 'Easter • Daffodil & Sky', page: '#f7f6ec', header: 'rgba(247,246,236,0.96)', card: '#fdfdf8', alt: '#ecead6', input: '#faf9f2', border: '#dcd8b8', bInput: '#bab58c', text: '#292714', sec: '#54502d', muted: '#827d52', grid: '#e8e6d1', a1: '#0284c7', a2: '#ca8a04', aText: '#ffffff', goal: '#ca8a04', glow: 'none' },
-        { id: 'hol-eas-3', mode: 'light', category: 'holiday', holiday: 'Easter', style: 'calm', name: 'Easter • Spring Blossom & Sage', page: '#f4f6f2', header: 'rgba(244,246,242,0.96)', card: '#fcfdfb', alt: '#e4e8e0', input: '#f8faf6', border: '#ccd4c5', bInput: '#a4b09b', text: '#1f261b', sec: '#44523c', muted: '#6f8065', grid: '#dfe6d8', a1: '#059669', a2: '#db2777', aText: '#ffffff', goal: '#d97706', glow: 'none' },
-        { id: 'hol-eas-4', mode: 'mid', category: 'holiday', holiday: 'Easter', style: 'soft', name: 'Easter • Wisteria Mist & Dew', page: '#413c52', header: 'rgba(65,60,82,0.96)', card: '#4f4963', alt: '#5d5673', input: '#322e40', border: '#736b8f', bInput: '#8c83ab', text: '#f7f5fc', sec: '#e3dff0', muted: '#c9c3db', grid: '#58516e', a1: '#ddd6fe', a2: '#a7f3d0', aText: '#100e17', goal: '#fde047', glow: 'none' },
-        { id: 'hol-eas-5', mode: 'dark', category: 'holiday', holiday: 'Easter', style: 'calm', name: 'Easter • Evening Meadow', page: '#0d1411', header: 'rgba(13,20,17,0.96)', card: '#16211c', alt: '#203029', input: '#090d0b', border: '#2f453b', bInput: '#426153', text: '#f0f7f4', sec: '#c7dbd2', muted: '#85a194', grid: '#1e2e27', a1: '#86efac', a2: '#93c5fd', aText: '#0d1411', goal: '#fde047', glow: 'none' },
-
-        // 8. 4th of July (5)
-        { id: 'hol-july-1', mode: 'dark', category: 'holiday', holiday: '4th of July', style: 'strong', name: '4th of July • Starlight Navy & Red', page: '#070e1c', header: 'rgba(7,14,28,0.96)', card: '#0f1c36', alt: '#172a4f', input: '#040912', border: '#233f75', bInput: '#3259a6', text: '#f5f7fc', sec: '#ccd6eb', muted: '#8094bd', grid: '#15274a', a1: '#60a5fa', a2: '#f43f5e', aText: '#070e1c', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-july-2', mode: 'dark', category: 'holiday', holiday: '4th of July', style: 'vibrant', name: '4th of July • Fireworks Sparkler', page: '#0b0f17', header: 'rgba(11,15,23,0.96)', card: '#141c2b', alt: '#1e2940', input: '#070a0f', border: '#2d3e5e', bInput: '#405785', text: '#f8fafc', sec: '#cbd5e1', muted: '#8492a8', grid: '#1b263b', a1: '#f8fafc', a2: '#38bdf8', aText: '#0b0f17', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-july-3', mode: 'mid', category: 'holiday', holiday: '4th of July', style: 'calm', name: '4th of July • Harbor Dusk & Crimson', page: '#373e52', header: 'rgba(55,62,82,0.96)', card: '#444c63', alt: '#515a73', input: '#2b3040', border: '#66718f', bInput: '#7e8bab', text: '#f7f9fc', sec: '#e1e6f2', muted: '#c4cce0', grid: '#4c556e', a1: '#93c5fd', a2: '#fda4af', aText: '#120c14', goal: '#fbbf24', glow: 'none' },
-        { id: 'hol-july-4', mode: 'light', category: 'holiday', holiday: '4th of July', style: 'strong', name: '4th of July • Americana Day', page: '#f2f5fa', header: 'rgba(242,245,250,0.96)', card: '#ffffff', alt: '#e1e7f2', input: '#f7f9fc', border: '#c4d0e3', bInput: '#97abcc', text: '#121d33', sec: '#334669', muted: '#5e7499', grid: '#d9e1f0', a1: '#1d4ed8', a2: '#dc2626', aText: '#ffffff', goal: '#b45309', glow: 'none' },
-        { id: 'hol-july-5', mode: 'light', category: 'holiday', holiday: '4th of July', style: 'calm', name: '4th of July • Boardwalk Stripes', page: '#f7f5f4', header: 'rgba(247,245,244,0.96)', card: '#ffffff', alt: '#ebe6e4', input: '#faf9f8', border: '#d9d0cc', bInput: '#b5a7a1', text: '#241b18', sec: '#52403a', muted: '#806b64', grid: '#e8e2e0', a1: '#dc2626', a2: '#1e40af', aText: '#ffffff', goal: '#b45309', glow: 'none' }
+        // Christmas (5)
+        { id: 'hol-xmas-1', name: 'Christmas Evergreen', mode: 'dark', category: 'holiday', style: 'strong', page: '#071710', header: 'rgba(7,23,16,0.96)', card: '#0e291d', alt: '#153b2a', input: '#040f0a', border: '#21543d', bInput: '#2f7556', text: '#f4faf6', sec: '#cbe3d4', muted: '#85ad96', a1: '#34d399', a2: '#f87171', aText: '#05140d', goal: '#fbbf24', grid: '#143828' },
+        { id: 'hol-xmas-2', name: 'Christmas Hearth', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#1c0b0e', header: 'rgba(28,11,14,0.96)', card: '#2b1116', alt: '#3b181f', input: '#120709', border: '#54242d', bInput: '#753340', text: '#fdf4f5', sec: '#ebd0d4', muted: '#b58890', a1: '#f87171', a2: '#34d399', aText: '#1c0b0e', goal: '#fbbf24', grid: '#36161c' },
+        { id: 'hol-xmas-3', name: 'Christmas Snowfall', mode: 'light', category: 'holiday', style: 'soft', page: '#f4f8f6', header: 'rgba(244,248,246,0.96)', card: '#ffffff', alt: '#e6f0ec', input: '#f4f8f6', border: '#c5dbd2', bInput: '#94baab', text: '#112920', sec: '#294d3f', muted: '#587d6f', a1: '#15803d', a2: '#b91c1c', aText: '#ffffff', goal: '#b45309', grid: '#dcebe5' },
+        { id: 'hol-xmas-4', name: 'Christmas Pine & Gold', mode: 'mid', category: 'holiday', style: 'calm', page: '#2d4239', header: 'rgba(45,66,57,0.96)', card: '#385247', alt: '#446356', input: '#22332c', border: '#577d6d', bInput: '#6e9987', text: '#f5faf7', sec: '#dcebe3', muted: '#bad1c5', a1: '#fbbf24', a2: '#86efac', aText: '#1c2923', goal: '#fde047', grid: '#3f5c50' },
+        { id: 'hol-xmas-5', name: 'Christmas Candy Cane', mode: 'light', category: 'holiday', style: 'vibrant', page: '#fdf6f6', header: 'rgba(253,246,246,0.96)', card: '#ffffff', alt: '#f7e6e6', input: '#fdf6f6', border: '#e6c5c5', bInput: '#c79595', text: '#2e1212', sec: '#572828', muted: '#8a5454', a1: '#dc2626', a2: '#16a34a', aText: '#ffffff', goal: '#d97706', grid: '#f2dede' },
+        // Halloween (5)
+        { id: 'hol-hal-1', name: 'Halloween Pumpkin', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#140e08', header: 'rgba(20,14,8,0.96)', card: '#21170e', alt: '#302215', input: '#0d0905', border: '#473320', bInput: '#664a2e', text: '#fdf8f3', sec: '#e8d8c8', muted: '#ad9680', a1: '#fb923c', a2: '#a3e635', aText: '#140e08', goal: '#fb923c', grid: '#2b1e12' },
+        { id: 'hol-hal-2', name: 'Halloween Midnight', mode: 'dark', category: 'holiday', style: 'strong', page: '#09080c', header: 'rgba(9,8,12,0.96)', card: '#14121a', alt: '#1f1c29', input: '#050408', border: '#312c40', bInput: '#47405c', text: '#f8f7fc', sec: '#d6d2e6', muted: '#928ca8', a1: '#f97316', a2: '#c084fc', aText: '#09080c', goal: '#fb923c', grid: '#1c1924' },
+        { id: 'hol-hal-3', name: 'Halloween Autumn Fog', mode: 'mid', category: 'holiday', style: 'calm', page: '#3d3633', header: 'rgba(61,54,51,0.96)', card: '#4d4440', alt: '#5c524d', input: '#2e2926', border: '#736660', bInput: '#8c7d76', text: '#faf6f5', sec: '#e8dfdc', muted: '#ccc0bc', a1: '#fdba74', a2: '#bef264', aText: '#26211f', goal: '#fed7aa', grid: '#544b47' },
+        { id: 'hol-hal-4', name: 'Halloween Harvest', mode: 'light', category: 'holiday', style: 'strong', page: '#faf5ef', header: 'rgba(250,245,239,0.96)', card: '#ffffff', alt: '#f2e6d8', input: '#faf5ef', border: '#e0ccb4', bInput: '#bf9f7c', text: '#291a0c', sec: '#4d3319', muted: '#7d5c3b', a1: '#ea580c', a2: '#4d7c0f', aText: '#ffffff', goal: '#c2410c', grid: '#ebdcca' },
+        { id: 'hol-hal-5', name: 'Halloween Slime', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#0b120a', header: 'rgba(11,18,10,0.96)', card: '#142112', alt: '#1e301b', input: '#070c06', border: '#2d4729', bInput: '#41663b', text: '#f4faf3', sec: '#cde3ca', muted: '#88a884', a1: '#a3e635', a2: '#fb923c', aText: '#0b120a', goal: '#bef264', grid: '#1a2b18' },
+        // Thanksgiving (5)
+        { id: 'hol-thx-1', name: 'Thanksgiving Amber', mode: 'dark', category: 'holiday', style: 'calm', page: '#1a120b', header: 'rgba(26,18,11,0.96)', card: '#291c11', alt: '#382718', input: '#120c07', border: '#523923', bInput: '#735032', text: '#fbf6f0', sec: '#e6d6c3', muted: '#ab947b', a1: '#f59e0b', a2: '#d97706', aText: '#1a120b', goal: '#fbbf24', grid: '#332316' },
+        { id: 'hol-thx-2', name: 'Thanksgiving Maple', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#1c0f0a', header: 'rgba(28,15,10,0.96)', card: '#2b1710', alt: '#3b2016', input: '#120906', border: '#542e20', bInput: '#75412d', text: '#fcf5f2', sec: '#e8d2c8', muted: '#b08e80', a1: '#fb923c', a2: '#eab308', aText: '#1c0f0a', goal: '#facc15', grid: '#361d14' },
+        { id: 'hol-thx-3', name: 'Thanksgiving Sage', mode: 'mid', category: 'holiday', style: 'calm', page: '#453e35', header: 'rgba(69,62,53,0.96)', card: '#544c41', alt: '#635a4d', input: '#363029', border: '#7a6f60', bInput: '#948775', text: '#faf7f2', sec: '#e8e0d5', muted: '#cfc3b4', a1: '#fcd34d', a2: '#a7f3d0', aText: '#29241e', goal: '#fde68a', grid: '#5c5347' },
+        { id: 'hol-thx-4', name: 'Thanksgiving Linen', mode: 'light', category: 'holiday', style: 'soft', page: '#faf6ee', header: 'rgba(250,246,238,0.96)', card: '#ffffff', alt: '#f2ead9', input: '#faf6ee', border: '#dfd2b8', bInput: '#bda984', text: '#2b2112', sec: '#4f3e24', muted: '#806947', a1: '#b45309', a2: '#4d7c0f', aText: '#ffffff', goal: '#92400e', grid: '#ebe0ca' },
+        { id: 'hol-thx-5', name: 'Thanksgiving Spiced', mode: 'light', category: 'holiday', style: 'strong', page: '#f7f1e8', header: 'rgba(247,241,232,0.96)', card: '#fffdf9', alt: '#ede2d1', input: '#f7f1e8', border: '#d9c6ab', bInput: '#b59a74', text: '#26180a', sec: '#4a3118', muted: '#7a5838', a1: '#c2410c', a2: '#a16207', aText: '#ffffff', goal: '#9a3412', grid: '#e6d8c3' },
+        // New Year's Eve (5)
+        { id: 'hol-nye-1', name: 'NYE Champagne Gold', mode: 'dark', category: 'holiday', style: 'strong', page: '#09090b', header: 'rgba(9,9,11,0.96)', card: '#141417', alt: '#1f1f24', input: '#050507', border: '#32323a', bInput: '#4a4a57', text: '#fafafa', sec: '#e4e4e7', muted: '#a1a1aa', a1: '#facc15', a2: '#e2e8f0', aText: '#09090b', goal: '#fde047', grid: '#1c1c21' },
+        { id: 'hol-nye-2', name: 'NYE Midnight Spark', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#090d1a', header: 'rgba(9,13,26,0.96)', card: '#111830', alt: '#1a2547', input: '#050812', border: '#273769', bInput: '#384e91', text: '#f4f7ff', sec: '#cbd6f5', muted: '#8496c9', a1: '#38bdf8', a2: '#facc15', aText: '#090d1a', goal: '#fde047', grid: '#172140' },
+        { id: 'hol-nye-3', name: 'NYE Silver Toast', mode: 'mid', category: 'holiday', style: 'calm', page: '#383b42', header: 'rgba(56,59,66,0.96)', card: '#464a52', alt: '#545963', input: '#2b2d33', border: '#696f7a', bInput: '#828996', text: '#f8f9fa', sec: '#e1e4e8', muted: '#c4c9d1', a1: '#fde047', a2: '#bae6fd', aText: '#1f2124', goal: '#fef08a', grid: '#4e525c' },
+        { id: 'hol-nye-4', name: 'NYE Ivory & Brass', mode: 'light', category: 'holiday', style: 'soft', page: '#faf9f5', header: 'rgba(250,249,245,0.96)', card: '#ffffff', alt: '#f2efe4', input: '#faf9f5', border: '#ded8c5', bInput: '#bab093', text: '#1f1d16', sec: '#403c2e', muted: '#706a54', a1: '#a16207', a2: '#334155', aText: '#ffffff', goal: '#854d0e', grid: '#ebe6d5' },
+        { id: 'hol-nye-5', name: 'NYE Tuxedo Crisp', mode: 'light', category: 'holiday', style: 'strong', page: '#f4f5f7', header: 'rgba(244,245,247,0.96)', card: '#ffffff', alt: '#e6e8ed', input: '#f4f5f7', border: '#c8cdd6', bInput: '#979fab', text: '#111317', sec: '#2c313a', muted: '#5a6270', a1: '#1e293b', a2: '#ca8a04', aText: '#ffffff', goal: '#a16207', grid: '#dce0e6' },
+        // Valentine's Day (5)
+        { id: 'hol-val-1', name: 'Valentine Velvet', mode: 'dark', category: 'holiday', style: 'calm', page: '#170d12', header: 'rgba(23,13,18,0.96)', card: '#24141c', alt: '#331c28', input: '#0f080c', border: '#4a293a', bInput: '#693b52', text: '#fcf5f8', sec: '#e6cfd9', muted: '#ad8999', a1: '#f472b6', a2: '#fda4af', aText: '#170d12', goal: '#fbcfe8', grid: '#2e1924' },
+        { id: 'hol-val-2', name: 'Valentine Soft Blush', mode: 'light', category: 'holiday', style: 'soft', page: '#fdf5f7', header: 'rgba(253,245,247,0.96)', card: '#ffffff', alt: '#f7e6eb', input: '#fdf5f7', border: '#e6c5cf', bInput: '#c795a4', text: '#2e121b', sec: '#542635', muted: '#875062', a1: '#db2777', a2: '#e11d48', aText: '#ffffff', goal: '#be185d', grid: '#f2dce2' },
+        { id: 'hol-val-3', name: 'Valentine Dusty Rose', mode: 'mid', category: 'holiday', style: 'calm', page: '#47363d', header: 'rgba(71,54,61,0.96)', card: '#57424b', alt: '#664e58', input: '#382b30', border: '#7d606c', bInput: '#967583', text: '#faf5f7', sec: '#e8dce1', muted: '#d1bfc6', a1: '#fbcfe8', a2: '#fecdd3', aText: '#2b1f24', goal: '#fce7f3', grid: '#5e4851' },
+        { id: 'hol-val-4', name: 'Valentine Cocoa', mode: 'dark', category: 'holiday', style: 'soft', page: '#171011', header: 'rgba(23,16,17,0.96)', card: '#24191b', alt: '#332326', input: '#0f0a0b', border: '#4a3337', bInput: '#69494e', text: '#faf5f6', sec: '#e3d3d6', muted: '#a89195', a1: '#fda4af', a2: '#fde68a', aText: '#171011', goal: '#fecdd3', grid: '#2e2022' },
+        { id: 'hol-val-5', name: 'Valentine Cream', mode: 'light', category: 'holiday', style: 'calm', page: '#faf4f2', header: 'rgba(250,244,242,0.96)', card: '#ffffff', alt: '#f2e4e1', input: '#faf4f2', border: '#e0c8c3', bInput: '#bf9b93', text: '#2b1916', sec: '#4f312c', muted: '#805a53', a1: '#be123c', a2: '#b45309', aText: '#ffffff', goal: '#9f1239', grid: '#ebdad6' },
+        // St. Patrick's Day (5)
+        { id: 'hol-stp-1', name: 'St. Paddy Emerald', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#06170e', header: 'rgba(6,23,14,0.96)', card: '#0c2919', alt: '#133b25', input: '#030f09', border: '#1d5436', bInput: '#2a754c', text: '#f2fbf6', sec: '#c5e6d3', muted: '#7db093', a1: '#10b981', a2: '#facc15', aText: '#06170e', goal: '#fde047', grid: '#123823' },
+        { id: 'hol-stp-2', name: 'St. Paddy Clover', mode: 'light', category: 'holiday', style: 'strong', page: '#effaf3', header: 'rgba(239,250,243,0.96)', card: '#ffffff', alt: '#dcf2e4', input: '#effaf3', border: '#b8e0c7', bInput: '#86bf9b', text: '#0d2b18', sec: '#224d32', muted: '#4e7d60', a1: '#059669', a2: '#ca8a04', aText: '#ffffff', goal: '#047857', grid: '#cfead9' },
+        { id: 'hol-stp-3', name: 'St. Paddy Moss', mode: 'mid', category: 'holiday', style: 'calm', page: '#2e4738', header: 'rgba(46,71,56,0.96)', card: '#395745', alt: '#456953', input: '#23382c', border: '#588269', bInput: '#6e9c80', text: '#f4faf6', sec: '#d8ebe0', muted: '#b8d4c3', a1: '#6ee7b7', a2: '#fde047', aText: '#1a2b21', goal: '#fef08a', grid: '#41634e' },
+        { id: 'hol-stp-4', name: 'St. Paddy Shamrock', mode: 'light', category: 'holiday', style: 'soft', page: '#f4faf6', header: 'rgba(244,250,246,0.96)', card: '#ffffff', alt: '#e5f2ea', input: '#f4faf6', border: '#c5e0cf', bInput: '#94bf9f', text: '#142b1c', sec: '#2d4f3a', muted: '#5a8068', a1: '#16a34a', a2: '#eab308', aText: '#ffffff', goal: '#15803d', grid: '#d9ebe0' },
+        { id: 'hol-stp-5', name: 'St. Paddy Pot of Gold', mode: 'dark', category: 'holiday', style: 'strong', page: '#0b140d', header: 'rgba(11,20,13,0.96)', card: '#142418', alt: '#1e3624', input: '#070d08', border: '#2d4f36', bInput: '#40704d', text: '#f5faf6', sec: '#cee3d3', muted: '#89a891', a1: '#facc15', a2: '#34d399', aText: '#0b140d', goal: '#fde047', grid: '#1a2e1f' },
+        // Easter / Spring (5)
+        { id: 'hol-eas-1', name: 'Easter Meadow Mint', mode: 'light', category: 'holiday', style: 'soft', page: '#f2faf7', header: 'rgba(242,250,247,0.96)', card: '#ffffff', alt: '#e2f2ec', input: '#f2faf7', border: '#c2e0d5', bInput: '#91bfb0', text: '#132b23', sec: '#2b4f43', muted: '#588072', a1: '#0d9488', a2: '#eab308', aText: '#ffffff', goal: '#ca8a04', grid: '#d6ebe3' },
+        { id: 'hol-eas-2', name: 'Easter Buttercup', mode: 'light', category: 'holiday', style: 'vibrant', page: '#fdfbf2', header: 'rgba(253,251,242,0.96)', card: '#ffffff', alt: '#f7f1d9', input: '#fdfbf2', border: '#e6dbb5', bInput: '#c7b781', text: '#2b250e', sec: '#4f4520', muted: '#807346', a1: '#ca8a04', a2: '#0284c7', aText: '#ffffff', goal: '#a16207', grid: '#f0e8cb' },
+        { id: 'hol-eas-3', name: 'Easter Robin Egg', mode: 'light', category: 'holiday', style: 'calm', page: '#eff8fa', header: 'rgba(239,248,250,0.96)', card: '#ffffff', alt: '#deeff2', input: '#eff8fa', border: '#bddbe0', bInput: '#8cb8bf', text: '#10282b', sec: '#26494f', muted: '#527880', a1: '#0891b2', a2: '#65a30d', aText: '#ffffff', goal: '#0e7490', grid: '#d1e7eb' },
+        { id: 'hol-eas-4', name: 'Easter Spring Dusk', mode: 'mid', category: 'holiday', style: 'soft', page: '#3a4745', header: 'rgba(58,71,69,0.96)', card: '#475754', alt: '#556663', input: '#2d3836', border: '#6b807c', bInput: '#849995', text: '#f5faf9', sec: '#dcebe8', muted: '#bdd4cf', a1: '#99f6e4', a2: '#fef08a', aText: '#1d2625', goal: '#fef9c3', grid: '#4f615e' },
+        { id: 'hol-eas-5', name: 'Easter Twilight', mode: 'dark', category: 'holiday', style: 'soft', page: '#101417', header: 'rgba(16,20,23,0.96)', card: '#192024', alt: '#242d33', input: '#0a0d0f', border: '#35424a', bInput: '#4c5e69', text: '#f5f8fa', sec: '#d3dde3', muted: '#8f9ea8', a1: '#67e8f9', a2: '#fde047', aText: '#101417', goal: '#fef08a', grid: '#20292e' },
+        // 4th of July (5)
+        { id: 'hol-jul-1', name: '4th of July Navy', mode: 'dark', category: 'holiday', style: 'strong', page: '#070e1c', header: 'rgba(7,14,28,0.96)', card: '#0e1b36', alt: '#16294f', input: '#040912', border: '#223d73', bInput: '#3257a1', text: '#f5f8ff', sec: '#c9d7f5', muted: '#8098c9', a1: '#60a5fa', a2: '#f87171', aText: '#070e1c', goal: '#93c5fd', grid: '#15274a' },
+        { id: 'hol-jul-2', name: '4th of July Sparkler', mode: 'dark', category: 'holiday', style: 'vibrant', page: '#0a101f', header: 'rgba(10,16,31,0.96)', card: '#131e38', alt: '#1d2d52', input: '#060a14', border: '#2c4375', bInput: '#405fa3', text: '#f7f9ff', sec: '#cedaf5', muted: '#879cc9', a1: '#38bdf8', a2: '#fb7185', aText: '#0a101f', goal: '#fde047', grid: '#1a284a' },
+        { id: 'hol-jul-3', name: '4th of July Coastal', mode: 'light', category: 'holiday', style: 'strong', page: '#f2f5fa', header: 'rgba(242,245,250,0.96)', card: '#ffffff', alt: '#e1e8f5', input: '#f2f5fa', border: '#c0cde3', bInput: '#8fa3c4', text: '#0f1c33', sec: '#253a5e', muted: '#526991', a1: '#1d4ed8', a2: '#dc2626', aText: '#ffffff', goal: '#1e40af', grid: '#d5dfed' },
+        { id: 'hol-jul-4', name: '4th of July Harbor', mode: 'mid', category: 'holiday', style: 'calm', page: '#323f54', header: 'rgba(50,63,84,0.96)', card: '#3e4e66', alt: '#4b5d78', input: '#263142', border: '#5e7394', bInput: '#758eb3', text: '#f5f8fc', sec: '#dce4f2', muted: '#bcc8de', a1: '#93c5fd', a2: '#fca5a5', aText: '#1c2430', goal: '#bfdbfe', grid: '#465773' },
+        { id: 'hol-jul-5', name: '4th of July Summer', mode: 'light', category: 'holiday', style: 'soft', page: '#f7f8fc', header: 'rgba(247,248,252,0.96)', card: '#ffffff', alt: '#eaedf7', input: '#f7f8fc', border: '#ccd2e6', bInput: '#9da6c4', text: '#161b2e', sec: '#303957', muted: '#5e688a', a1: '#2563eb', a2: '#e11d48', aText: '#ffffff', goal: '#1d4ed8', grid: '#dfe3f0' }
       ];
 
-      var THEMES = [];
-      (function buildThemes() {
-        var idx = 1;
-        for (var d = 0; d < DARK_BASES.length; d++) {
-          for (var a = 0; a < ACCENT_PALETTES.length; a++) {
-            var db = DARK_BASES[d];
-            var ac = ACCENT_PALETTES[a];
-            THEMES.push({
-              id: 'dark-' + idx,
+      function buildThemes() {
+        var list = [];
+        var i, s, b, st;
+        for (i = 0; i < DARK_BASES.length; i++) {
+          b = DARK_BASES[i];
+          for (s = 0; s < ACCENT_STYLES.length; s++) {
+            st = ACCENT_STYLES[s];
+            list.push({
+              id: 'dark-' + i + '-' + st.key,
+              name: b.name + ' • ' + st.suffix,
               mode: 'dark',
               category: 'base',
-              style: ac.style,
-              name: db.name + ' • ' + ac.tag,
-              page: db.page,
-              header: db.header,
-              card: db.card,
-              alt: db.alt,
-              input: db.input,
-              border: db.border,
-              bInput: db.bInput,
-              text: db.text,
-              sec: db.sec,
-              muted: db.muted,
-              grid: db.grid,
-              a1: ac.a1,
-              a2: ac.a2,
-              aText: ac.aText,
-              goal: ac.goal,
-              glow: 'none'
+              style: st.key,
+              page: b.page,
+              header: b.header,
+              card: b.card,
+              alt: b.alt,
+              input: b.input,
+              border: b.border,
+              bInput: b.bInput,
+              text: b.text,
+              sec: b.sec,
+              muted: b.muted,
+              a1: st.darkA1,
+              a2: st.darkA2,
+              aText: st.darkTxt,
+              goal: st.darkA2,
+              grid: b.grid
             });
-            idx++;
           }
         }
-        var mIdx = 1;
-        for (var m = 0; m < MID_BASES.length; m++) {
-          for (var ma = 0; ma < ACCENT_PALETTES.length; ma++) {
-            var mb = MID_BASES[m];
-            var mac = ACCENT_PALETTES[ma];
-            THEMES.push({
-              id: 'mid-' + mIdx,
+        for (i = 0; i < MID_BASES.length; i++) {
+          b = MID_BASES[i];
+          for (s = 0; s < ACCENT_STYLES.length; s++) {
+            st = ACCENT_STYLES[s];
+            list.push({
+              id: 'mid-' + i + '-' + st.key,
+              name: b.name + ' • ' + st.suffix,
               mode: 'mid',
               category: 'base',
-              style: mac.style,
-              name: mb.name + ' • ' + mac.tag,
-              page: mb.page,
-              header: mb.header,
-              card: mb.card,
-              alt: mb.alt,
-              input: mb.input,
-              border: mb.border,
-              bInput: mb.bInput,
-              text: mb.text,
-              sec: mb.sec,
-              muted: mb.muted,
-              grid: mb.grid,
-              a1: mac.a1,
-              a2: mac.a2,
-              aText: mac.aText,
-              goal: mac.goal,
-              glow: 'none'
+              style: st.key,
+              page: b.page,
+              header: b.header,
+              card: b.card,
+              alt: b.alt,
+              input: b.input,
+              border: b.border,
+              bInput: b.bInput,
+              text: b.text,
+              sec: b.sec,
+              muted: b.muted,
+              a1: st.darkA1,
+              a2: st.darkA2,
+              aText: st.darkTxt,
+              goal: st.darkA2,
+              grid: b.grid
             });
-            mIdx++;
           }
         }
-        var lIdx = 1;
-        for (var l = 0; l < LIGHT_BASES.length; l++) {
-          for (var la = 0; la < ACCENT_PALETTES.length; la++) {
-            var lb = LIGHT_BASES[l];
-            var lac = ACCENT_PALETTES[la];
-            THEMES.push({
-              id: 'light-' + lIdx,
+        for (i = 0; i < LIGHT_BASES.length; i++) {
+          b = LIGHT_BASES[i];
+          for (s = 0; s < ACCENT_STYLES.length; s++) {
+            st = ACCENT_STYLES[s];
+            list.push({
+              id: 'light-' + i + '-' + st.key,
+              name: b.name + ' • ' + st.suffix,
               mode: 'light',
               category: 'base',
-              style: lac.style,
-              name: lb.name + ' • ' + lac.tag,
-              page: lb.page,
-              header: lb.header,
-              card: lb.card,
-              alt: lb.alt,
-              input: lb.input,
-              border: lb.border,
-              bInput: lb.bInput,
-              text: lb.text,
-              sec: lb.sec,
-              muted: lb.muted,
-              grid: lb.grid,
-              a1: lac.a1Light,
-              a2: lac.a2Light,
-              aText: '#ffffff',
-              goal: lac.goalLight,
-              glow: 'none'
+              style: st.key,
+              page: b.page,
+              header: b.header,
+              card: b.card,
+              alt: b.alt,
+              input: b.input,
+              border: b.border,
+              bInput: b.bInput,
+              text: b.text,
+              sec: b.sec,
+              muted: b.muted,
+              a1: st.lightA1,
+              a2: st.lightA2,
+              aText: st.lightTxt,
+              goal: st.lightA2,
+              grid: b.grid
             });
-            lIdx++;
           }
         }
-        for (var h = 0; h < HOLIDAY_THEMES.length; h++) {
-          THEMES.push(HOLIDAY_THEMES[h]);
+        for (i = 0; i < HOLIDAY_THEMES.length; i++) {
+          list.push(HOLIDAY_THEMES[i]);
         }
-      })();
+        return list;
+      }
+
+      var THEMES = buildThemes();
 
       var DEFAULT_STATE = {
-        themeId: 'dark-3',
+        activeMainTab: 'running',
+        collapsedSections: {},
+        themeId: 'dark-3-calm',
         themeModeFilter: 'all',
         themeStyleFilter: 'all',
         themeSearch: '',
@@ -981,8 +1231,93 @@
         goalDist: 3.0,
         goalWeeks: 12,
         planStartDate: '2026-12-09',
+        goalDeadlineDate: '2027-03-03',
+        runsPerWeek: 4,
         legDays: 2,
         weekFilter: 'all',
+        liftDaysPerWeek: 4,
+        exercisesPerSession: 4,
+        strengthFocus: 'hypertrophy',
+        activeStrengthSplit: 'legs',
+        weeklyLiftSchedule: ['rest', 'legs', 'push', 'rest', 'pull', 'posterior', 'rest'],
+        strengthRoutines: {
+          legs: {
+            label: 'Legs (Quad & Hip Strength)',
+            tag: 'Lower Body',
+            warmupMobility: '• 90/90 hip rotations × 8, World’s Greatest Stretch × 5/side, ankle dorsiflexion rocks × 10, glute bridges × 12',
+            warmupRamp: '• Squat / Split Squat ramp: 10 reps bodyweight → 6 reps @ 50% → 3 reps @ 75% → 1–2 reps @ 85% before working sets',
+            exercises: [
+              { id: 'ex-l1', name: 'Barbell or Goblet Squat', score: 'doable', alt: 'Belt Squat or Leg Press (less lower-back load)' },
+              { id: 'ex-l2', name: 'Bulgarian Split Squat', score: 'moderate', alt: 'Supported Reverse Lunge or Step-Up' },
+              { id: 'ex-l3', name: 'Seated Leg Curl', score: 'doable', alt: 'Stability Ball Hamstring Curl' },
+              { id: 'ex-l4', name: 'Standing & Seated Calf Raises', score: 'doable', alt: 'Bent-Knee Soleus Wall Hold' },
+              { id: 'ex-l5', name: 'Leg Extension (Controlled Tempo)', score: 'doable', alt: 'Spanish Squat Isometric Hold' }
+            ]
+          },
+          push: {
+            label: 'Push (Chest, Shoulders & Triceps)',
+            tag: 'Upper Push',
+            warmupMobility: '• Band pull-aparts × 15, shoulder dislocates/circles × 10, thoracic open-books × 6/side, scapular push-ups × 10',
+            warmupRamp: '• Incline Press ramp: 10 reps @ 45% → 5 reps @ 65% → 2 reps @ 80% working load (60s rest between warm-ups)',
+            exercises: [
+              { id: 'ex-p1', name: 'Incline Dumbbell Bench Press', score: 'doable', alt: 'Machine Chest Press' },
+              { id: 'ex-p2', name: 'Seated Dumbbell Overhead Press', score: 'doable', alt: 'Landmine Single-Arm Press' },
+              { id: 'ex-p3', name: 'Cable Lateral Raises', score: 'doable', alt: 'Dumbbell Leaning Lateral Raise' },
+              { id: 'ex-p4', name: 'Rope Tricep Pushdowns', score: 'doable', alt: 'Overhead Cable Tricep Extension' },
+              { id: 'ex-p5', name: 'Push-Up Plus (Serratus & Posture)', score: 'doable', alt: 'Incline Bench Push-Ups' }
+            ]
+          },
+          pull: {
+            label: 'Pull (Back, Rear Delts & Biceps)',
+            tag: 'Upper Pull',
+            warmupMobility: '• Cat-Cow × 8, dead hang or scapular pull-ups × 8, band face pulls × 15, thoracic extension over bench × 30s',
+            warmupRamp: '• Row / Pulldown ramp: 10 light reps @ 50% → 5 reps @ 70% focusing on scapular retraction before working sets',
+            exercises: [
+              { id: 'ex-pl1', name: 'Chest-Supported T-Bar / Dumbbell Row', score: 'doable', alt: 'Seated Cable Row (neutral grip)' },
+              { id: 'ex-pl2', name: 'Lat Pulldown (Wide or Neutral Grip)', score: 'doable', alt: 'Assisted Pull-Ups' },
+              { id: 'ex-pl3', name: 'Cable Face Pulls (Posture & Arm Swing)', score: 'doable', alt: 'Reverse Pec Deck Fly' },
+              { id: 'ex-pl4', name: 'Incline Dumbbell Bicep Curls', score: 'doable', alt: 'EZ-Bar or Cable Curls' },
+              { id: 'ex-pl5', name: 'Straight-Arm Lat Pulldown', score: 'doable', alt: 'Dumbbell Pullover' }
+            ]
+          },
+          posterior: {
+            label: 'Posterior Chain & Glute Prehab (Runner)',
+            tag: 'Runner Specific',
+            warmupMobility: '• Supine Figure-4 glute stretch × 30s/side, bird-dogs × 6/side, monster band lateral walks × 12/side',
+            warmupRamp: '• Hip Thrust / Hinge ramp: 12 bodyweight bridges → 8 reps @ 50% → 4 reps @ 75% with 2-second top squeeze',
+            exercises: [
+              { id: 'ex-po1', name: 'Barbell Hip Thrust (2s Pause at Top)', score: 'doable', alt: 'Single-Leg Glute Bridge' },
+              { id: 'ex-po2', name: 'Romanian Deadlift (RDL — Light/Moderate)', score: 'challenging', alt: '45° Back Extension (glute-biased, low spinal load)' },
+              { id: 'ex-po3', name: 'Cable or Band Hip Abduction / Clamshell', score: 'doable', alt: 'Side-Lying Hip Raise' },
+              { id: 'ex-po4', name: 'Copenhagen Adductor Plank', score: 'moderate', alt: 'Ball Squeeze Glute Bridge' },
+              { id: 'ex-po5', name: 'Bird-Dog & Dead Bug Anti-Rotation', score: 'doable', alt: 'Pallof Press Hold' }
+            ]
+          },
+          plyos: {
+            label: 'Tendon Plyometrics & Elastic Power',
+            tag: 'Speed Elasticity',
+            warmupMobility: '• Ankle circles × 10, calf raises × 15, walking knee hugs & quad pulls × 6/side, A-march × 20m',
+            warmupRamp: '• Elastic prep: 20s low-amplitude skip → 10 fast toe taps → 2 submaximal pogo sets (50% height) before full bounce',
+            exercises: [
+              { id: 'ex-py1', name: 'Pogo Hops (Stiff Ankle Contact)', score: 'doable', alt: 'Jump Rope Fast Cadence' },
+              { id: 'ex-py2', name: 'Box Jumps (Step Down Softly)', score: 'doable', alt: 'Squat Jump to Stick Landing' },
+              { id: 'ex-py3', name: 'Single-Leg Lateral Bounds', score: 'moderate', alt: 'Alternating Skater Steps' },
+              { id: 'ex-py4', name: 'A-Skip & High-Knee Wall Drills', score: 'doable', alt: 'Marching Hip Flexor Drive' }
+            ]
+          },
+          mobility: {
+            label: 'Core, Hip & Lower-Back Mobility',
+            tag: 'Active Recovery',
+            warmupMobility: '• 5 slow diaphragmatic nasal breaths (4s inhale / 6s exhale) + gentle pelvic tilts × 10',
+            warmupRamp: '• Move slowly into end-range tension without forcing; hold each stretch for 30–45 seconds with relaxed breathing',
+            exercises: [
+              { id: 'ex-m1', name: '90/90 Hip Internal/External Rotations', score: 'doable', alt: 'Supine Figure-4 Glute Stretch' },
+              { id: 'ex-m2', name: 'Couch Stretch (Hip Flexor & Quad)', score: 'doable', alt: 'Half-Kneeling Posterior Pelvic Tilt' },
+              { id: 'ex-m3', name: 'McGill Big 3 (Bird-Dog, Side Plank, Curl-Up)', score: 'doable', alt: 'Dead Bug + Cat-Cow Flow' },
+              { id: 'ex-m4', name: 'Slant-Board Calf & Achilles Stretch', score: 'doable', alt: 'Wall Gastroc/Soleus Stretch' }
+            ]
+          }
+        },
         draftReps: [
           { mph: 9.2, sec: 45 },
           { mph: 9.2, sec: 45 },
@@ -1096,35 +1431,112 @@
         return document.getElementById(id);
       }
 
+      var DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+      var FOCUS_SPECS = {
+        strength: { label: 'Strength', short: '4×4–6', setsReps: '4 sets × 4–6 reps', rest: '2.5 min rest' },
+        hypertrophy: { label: 'Hypertrophy', short: '3×10–12', setsReps: '3 sets × 10–12 reps', rest: '90s rest' },
+        power: { label: 'Runner Power', short: '4×5–6', setsReps: '4 sets × 5–6 explosive reps', rest: '2 min rest' },
+        endurance: { label: 'Endurance / Prehab', short: '3×15–20', setsReps: '3 sets × 15–20 reps', rest: '45s rest' }
+      };
+
+      var SCORE_META = {
+        doable: { label: 'Doable', cls: 'border-emerald-500/50 bg-emerald-500/20 text-emerald-300' },
+        moderate: { label: 'Moderate', cls: 'border-teal-500/50 bg-teal-500/20 text-teal-300' },
+        challenging: { label: 'Challenging', cls: 'border-amber-500/50 bg-amber-500/20 text-amber-300' },
+        not_working: { label: 'Not Working for Me', cls: 'border-rose-500/50 bg-rose-500/20 text-rose-300' }
+      };
+
+      function saveState() {
+        try {
+          var copy = JSON.parse(JSON.stringify(state));
+          copy.editingWorkoutId = null;
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
+          var pill = byId('syncStatusPill');
+          if (pill) {
+            var now = new Date();
+            var hh = now.getHours();
+            var mm = (now.getMinutes() < 10 ? '0' : '') + now.getMinutes();
+            var ampm = hh >= 12 ? 'PM' : 'AM';
+            hh = hh % 12 || 12;
+            pill.textContent = 'Local Auto-Saved • ' + hh + ':' + mm + ' ' + ampm;
+          }
+          var stText = byId('saveStatusText');
+          if (stText) stText.textContent = 'Saved locally (' + state.workouts.length + ' workouts)';
+        } catch (e) {}
+      }
+
+      function switchMainTab(tabName) {
+        state.activeMainTab = tabName === 'strength' ? 'strength' : 'running';
+        var runBtn = byId('tabBtnRunning');
+        var strBtn = byId('tabBtnStrength');
+        var runView = byId('runningViewContainer');
+        var strView = byId('strengthViewContainer');
+
+        if (state.activeMainTab === 'strength') {
+          if (runView) runView.classList.add('hidden');
+          if (strView) strView.classList.remove('hidden');
+          if (runBtn) {
+            runBtn.classList.remove('bg-teal-400', 'text-slate-950');
+            runBtn.classList.add('text-slate-400');
+          }
+          if (strBtn) {
+            strBtn.classList.add('bg-teal-400', 'text-slate-950');
+            strBtn.classList.remove('text-slate-400');
+          }
+          renderStrengthTab();
+        } else {
+          if (strView) strView.classList.add('hidden');
+          if (runView) runView.classList.remove('hidden');
+          if (strBtn) {
+            strBtn.classList.remove('bg-teal-400', 'text-slate-950');
+            strBtn.classList.add('text-slate-400');
+          }
+          if (runBtn) {
+            runBtn.classList.add('bg-teal-400', 'text-slate-950');
+            runBtn.classList.remove('text-slate-400');
+          }
+          drawChart(computeEngine());
+        }
+        applyCollapsedStates();
+        saveState();
+      }
+
       function getActiveTheme() {
         for (var i = 0; i < THEMES.length; i++) {
           if (THEMES[i].id === state.themeId) return THEMES[i];
         }
-        return THEMES[0];
+        return THEMES[2] || THEMES[0];
       }
 
-      function applyTheme(themeId) {
-        state.themeId = themeId;
+      function hexToRgba(hex, alpha) {
+        var clean = (hex || '#7ca39b').replace('#', '');
+        if (clean.length === 3) clean = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+        var num = parseInt(clean, 16);
+        if (isNaN(num)) return 'rgba(124,163,155,' + alpha + ')';
+        return 'rgba(' + ((num >> 16) & 255) + ',' + ((num >> 8) & 255) + ',' + (num & 255) + ',' + alpha + ')';
+      }
+
+      function applyTheme() {
         var t = getActiveTheme();
-        var root = document.documentElement.style;
-        root.setProperty('--bg-page', t.page);
-        root.setProperty('--bg-header', t.header);
-        root.setProperty('--bg-card', t.card);
-        root.setProperty('--bg-card-alt', t.alt);
-        root.setProperty('--bg-input', t.input);
-        root.setProperty('--border-main', t.border);
-        root.setProperty('--border-input', t.bInput);
-        root.setProperty('--text-primary', t.text);
-        root.setProperty('--text-secondary', t.sec);
-        root.setProperty('--text-muted', t.muted);
-        root.setProperty('--accent-1', t.a1);
-        root.setProperty('--accent-2', t.a2);
-        root.setProperty('--accent-text', t.aText);
-        root.setProperty('--accent-soft', t.a1 + '22');
-        root.setProperty('--accent-border', t.a1 + '66');
-        root.setProperty('--card-glow', t.glow || 'none');
-        root.setProperty('--goal-line', t.goal);
-        root.setProperty('--chart-grid', t.grid);
+        var root = document.documentElement;
+        root.style.setProperty('--bg-page', t.page);
+        root.style.setProperty('--bg-header', t.header);
+        root.style.setProperty('--bg-card', t.card);
+        root.style.setProperty('--bg-card-alt', t.alt);
+        root.style.setProperty('--bg-input', t.input);
+        root.style.setProperty('--border-main', t.border);
+        root.style.setProperty('--border-input', t.bInput);
+        root.style.setProperty('--text-primary', t.text);
+        root.style.setProperty('--text-secondary', t.sec);
+        root.style.setProperty('--text-muted', t.muted);
+        root.style.setProperty('--accent-1', t.a1);
+        root.style.setProperty('--accent-2', t.a2);
+        root.style.setProperty('--accent-text', t.aText);
+        root.style.setProperty('--accent-soft', hexToRgba(t.a1, 0.16));
+        root.style.setProperty('--accent-border', hexToRgba(t.a1, 0.42));
+        root.style.setProperty('--goal-line', t.goal || t.a2);
+        root.style.setProperty('--chart-grid', t.grid);
 
         var dot = byId('activeThemeDot');
         var lbl = byId('activeThemeLabel');
@@ -1135,82 +1547,61 @@
       function renderThemeGrid() {
         var grid = byId('themeGrid');
         if (!grid) return;
-        var modeFilter = state.themeModeFilter || 'all';
-        var styleFilter = state.themeStyleFilter || 'all';
+        var modeF = state.themeModeFilter || 'all';
+        var styleF = state.themeStyleFilter || 'all';
         var query = (state.themeSearch || '').toLowerCase().trim();
+
+        var modeBtns = document.querySelectorAll('.theme-mode-btn');
+        for (var m = 0; m < modeBtns.length; m++) {
+          var bm = modeBtns[m].getAttribute('data-theme-mode');
+          if (bm === modeF) {
+            modeBtns[m].classList.add('bg-teal-400', 'text-slate-950');
+            modeBtns[m].classList.remove('text-slate-400');
+          } else {
+            modeBtns[m].classList.remove('bg-teal-400', 'text-slate-950');
+            modeBtns[m].classList.add('text-slate-400');
+          }
+        }
+
+        var styleBtns = document.querySelectorAll('.theme-style-btn');
+        for (var s = 0; s < styleBtns.length; s++) {
+          var bs = styleBtns[s].getAttribute('data-theme-style');
+          if (bs === styleF) {
+            styleBtns[s].classList.add('bg-teal-400', 'text-slate-950');
+            styleBtns[s].classList.remove('text-slate-400');
+          } else {
+            styleBtns[s].classList.remove('bg-teal-400', 'text-slate-950');
+            styleBtns[s].classList.add('text-slate-400');
+          }
+        }
+
         var html = '';
         var count = 0;
-
         for (var i = 0; i < THEMES.length; i++) {
           var th = THEMES[i];
-          if (modeFilter === 'holiday') {
-            if (th.category !== 'holiday') continue;
-          } else if (modeFilter !== 'all') {
-            if (th.mode !== modeFilter) continue;
-          }
-          if (styleFilter !== 'all' && th.style !== styleFilter) continue;
+          if (modeF === 'holiday' && th.category !== 'holiday') continue;
+          if ((modeF === 'dark' || modeF === 'mid' || modeF === 'light') && th.mode !== modeF) continue;
+          if (styleF !== 'all' && th.style !== styleF) continue;
           if (query && th.name.toLowerCase().indexOf(query) === -1) continue;
 
           count++;
-          var active = th.id === state.themeId;
-          var modePill = th.category === 'holiday'
-            ? 'HOLIDAY'
-            : (th.mode === 'mid' ? 'MID' : th.mode.toUpperCase());
-
-          html += '<button type="button" data-select-theme="' + th.id + '" style="background:linear-gradient(135deg,' + th.page + ' 0%,' + th.card + ' 100%);border:2px solid ' + (active ? th.a1 : th.border) + ';color:' + th.text + ';" class="flex flex-col justify-between rounded-xl px-2.5 py-2 text-left text-[11px] font-bold transition hover:scale-[1.02]">' +
-            '<div class="flex w-full items-center justify-between gap-1">' +
-              '<span class="truncate pr-1">' + th.name + '</span>' +
-              '<span class="flex shrink-0 items-center gap-1">' +
+          var isSelected = th.id === state.themeId;
+          var badgeTxt = th.category === 'holiday' ? 'Holiday' : (th.mode === 'mid' ? 'Mid' : (th.mode === 'light' ? 'Light' : 'Dark'));
+          html += '<button type="button" data-select-theme="' + th.id + '" style="background:' + th.card + ';border-color:' + (isSelected ? th.a1 : th.border) + ';color:' + th.text + ';" class="flex flex-col items-start rounded-xl border p-2 text-left text-[11px] transition hover:brightness-110">' +
+            '<div class="mb-1.5 flex w-full items-center justify-between gap-1">' +
+              '<div class="flex items-center gap-1">' +
+                '<span style="background:' + th.page + ';border:1px solid ' + th.border + ';" class="h-3 w-3 rounded-full"></span>' +
                 '<span style="background:' + th.a1 + ';" class="h-3 w-3 rounded-full"></span>' +
-                '<span style="background:' + th.a2 + ';" class="h-2.5 w-2.5 rounded-full"></span>' +
-              '</span>' +
+                '<span style="background:' + th.a2 + ';" class="h-3 w-3 rounded-full"></span>' +
+              '</div>' +
+              '<span style="color:' + th.muted + ';" class="mono text-[9px] uppercase">' + badgeTxt + '</span>' +
             '</div>' +
-            '<div class="mt-1 flex items-center justify-between text-[9px] opacity-75">' +
-              '<span class="mono">' + modePill + '</span>' +
-              '<span class="uppercase">' + th.style + '</span>' +
-            '</div>' +
+            '<span class="w-full truncate font-semibold">' + th.name + '</span>' +
           '</button>';
         }
-        grid.innerHTML = html || '<p class="col-span-full py-6 text-center text-xs text-slate-400">No themes match that combination—try clearing the search or switching filters.</p>';
-
+        grid.innerHTML = html || '<p class="col-span-full py-4 text-center text-xs text-slate-400">No themes match that filter combination.</p>';
         var countLbl = byId('themeMatchCountLabel');
         if (countLbl) countLbl.textContent = 'Showing ' + count + ' of ' + THEMES.length + ' themes';
-
-        var mBtns = document.querySelectorAll('.theme-mode-btn');
-        for (var j = 0; j < mBtns.length; j++) {
-          if (mBtns[j].getAttribute('data-theme-mode') === modeFilter) {
-            mBtns[j].classList.add('bg-teal-400', 'text-slate-950');
-            mBtns[j].classList.remove('text-slate-400');
-          } else {
-            mBtns[j].classList.remove('bg-teal-400', 'text-slate-950');
-            mBtns[j].classList.add('text-slate-400');
-          }
-        }
-
-        var sBtns = document.querySelectorAll('.theme-style-btn');
-        for (var k = 0; k < sBtns.length; k++) {
-          if (sBtns[k].getAttribute('data-theme-style') === styleFilter) {
-            sBtns[k].classList.add('bg-teal-400', 'text-slate-950');
-            sBtns[k].classList.remove('text-slate-400');
-          } else {
-            sBtns[k].classList.remove('bg-teal-400', 'text-slate-950');
-            sBtns[k].classList.add('text-slate-400');
-          }
-        }
-      }
-
-      function saveLocal() {
-        try {
-          var copy = JSON.parse(JSON.stringify(state));
-          copy.editingWorkoutId = null;
-          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(copy));
-          var now = new Date();
-          var timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-          byId('saveStatusText').textContent = 'Auto-saved at ' + timeStr;
-          byId('syncStatusPill').textContent = 'Local-First • Auto-Saved (' + timeStr + ')';
-        } catch (e) {
-          byId('saveStatusText').textContent = 'Session active (Export JSON to save)';
-        }
       }
 
       function formatTime(totalSeconds) {
@@ -1225,31 +1616,30 @@
         return formatTime(3600 / mph);
       }
 
-      function addDaysToDateStr(dateStr, daysToAdd) {
-        var parts = (dateStr || '2026-12-09').split('-');
-        var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-        dt.setDate(dt.getDate() + daysToAdd);
+      function addDaysToIsoStr(isoStr, daysToAdd) {
+        var parts = (isoStr || '2026-12-09').split('-');
+        var d = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+        if (isNaN(d.getTime())) d = new Date(2026, 11, 9);
+        d.setDate(d.getDate() + daysToAdd);
+        var y = d.getFullYear();
+        var m = (d.getMonth() + 1 < 10 ? '0' : '') + (d.getMonth() + 1);
+        var day = (d.getDate() < 10 ? '0' : '') + d.getDate();
+        return y + '-' + m + '-' + day;
+      }
+
+      function formatShortDate(isoStr) {
+        var parts = (isoStr || '2026-12-09').split('-');
         var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-        return months[dt.getMonth()] + ' ' + dt.getDate();
+        var mIdx = Math.max(0, Math.min(11, parseInt(parts[1], 10) - 1));
+        return months[mIdx] + ' ' + parseInt(parts[2], 10);
       }
 
-      function addDaysToIsoStr(dateStr, daysToAdd) {
-        var parts = (dateStr || '2026-12-09').split('-');
-        var dt = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
-        dt.setDate(dt.getDate() + daysToAdd);
-        var y = dt.getFullYear();
-        var m = (dt.getMonth() + 1 < 10 ? '0' : '') + (dt.getMonth() + 1);
-        var d = (dt.getDate() < 10 ? '0' : '') + dt.getDate();
-        return y + '-' + m + '-' + d;
-      }
-
-      function diffWeeksBetweenIso(startIso, endIso) {
-        var p1 = (startIso || '2026-12-09').split('-');
-        var p2 = (endIso || '2027-03-03').split('-');
-        var d1 = new Date(parseInt(p1[0], 10), parseInt(p1[1], 10) - 1, parseInt(p1[2], 10));
-        var d2 = new Date(parseInt(p2[0], 10), parseInt(p2[1], 10) - 1, parseInt(p2[2], 10));
-        var diffDays = Math.round((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24));
-        return Math.max(2, Math.min(52, Math.round(diffDays / 7)));
+      function calculateVDOT(distanceMeters, timeMinutes) {
+        if (distanceMeters <= 0 || timeMinutes <= 0) return 30;
+        var v = distanceMeters / timeMinutes;
+        var vo2 = -4.60 + 0.182258 * v + 0.000104 * v * v;
+        var pctMax = 0.8 + 0.1894393 * Math.exp(-0.012778 * timeMinutes) + 0.2989558 * Math.exp(-0.1932605 * timeMinutes);
+        return Math.max(20, Math.min(85, vo2 / Math.max(0.55, pctMax)));
       }
 
       function mphFromVDOT(vdot, distanceMiles) {
@@ -1268,16 +1658,16 @@
 
       function getPeerComparison(threeMiSec) {
         var points = [
-          { sec: 2400, pct: 25, label: 'Recreational Base' },
-          { sec: 2040, pct: 45, label: 'Active Fitness (23F)' },
-          { sec: 1878, pct: 55, label: 'Above Average (23F)' },
-          { sec: 1710, pct: 68, label: 'Strong Club Fitness' },
-          { sec: 1590, pct: 75, label: 'Fit / Top Quartile' },
-          { sec: 1470, pct: 85, label: 'Competitive 23F' },
-          { sec: 1350, pct: 92, label: 'Top 8% Female Runner' },
-          { sec: 1230, pct: 96, label: 'Collegiate / Elite Club' }
+          { sec: 2400, pct: 25, label: 'Developing Base' },
+          { sec: 2040, pct: 45, label: 'Active Fitness' },
+          { sec: 1878, pct: 55, label: 'Above Avg (23F)' },
+          { sec: 1710, pct: 68, label: 'Strong Club Fit' },
+          { sec: 1590, pct: 75, label: 'Top Quartile' },
+          { sec: 1470, pct: 85, label: 'Competitive' },
+          { sec: 1350, pct: 95, label: 'Top 5% 23F' },
+          { sec: 1230, pct: 98, label: 'Elite Club' }
         ];
-        var pct = 98;
+        var pct = 99;
         var label = 'Elite 23F Athlete';
         if (threeMiSec >= points[0].sec) {
           pct = Math.max(10, Math.round(25 - ((threeMiSec - points[0].sec) / 60) * 2));
@@ -1311,10 +1701,9 @@
         } else if (source === 'mphSlider') {
           state.goalMph = parseFloat(mphSlider.value) || 8.0;
         } else if (source === 'mileTime') {
-          var mins = Math.max(4, Math.min(15, parseInt(minInput.value, 10) || 7));
-          var secs = Math.max(0, Math.min(59, parseInt(secInput.value, 10) || 0));
-          var totalSec = mins * 60 + secs;
-          state.goalMph = Math.min(13.0, Math.max(5.0, Math.round((3600 / totalSec) * 100) / 100));
+          var m = Math.max(4, Math.min(15, parseInt(minInput.value, 10) || 7));
+          var s = Math.max(0, Math.min(59, parseInt(secInput.value, 10) || 0));
+          state.goalMph = Math.min(13.0, Math.max(5.0, Math.round((3600 / (m * 60 + s)) * 100) / 100));
         } else if (source === 'distInput') {
           var d1 = parseFloat(distInput.value);
           if (!isNaN(d1)) state.goalDist = Math.min(13.1, Math.max(0.25, d1));
@@ -1324,18 +1713,20 @@
             state.goalWeeks = Math.min(52, Math.max(2, w1));
             state.goalDeadlineDate = addDaysToIsoStr(state.planStartDate, state.goalWeeks * 7);
           }
-        } else if (source === 'deadlineDate') {
-          var chosenEnd = deadlineInput.value;
-          if (chosenEnd) {
-            state.goalDeadlineDate = chosenEnd;
-            state.goalWeeks = diffWeeksBetweenIso(state.planStartDate, state.goalDeadlineDate);
-          }
         } else if (source === 'startDate') {
-          state.planStartDate = startInput.value || '2026-12-09';
-          if (state.goalDeadlineDate) {
-            state.goalWeeks = diffWeeksBetweenIso(state.planStartDate, state.goalDeadlineDate);
-          } else {
+          if (startInput.value) {
+            state.planStartDate = startInput.value;
             state.goalDeadlineDate = addDaysToIsoStr(state.planStartDate, state.goalWeeks * 7);
+          }
+        } else if (source === 'deadlineDate') {
+          if (deadlineInput.value) {
+            state.goalDeadlineDate = deadlineInput.value;
+            var sp = (state.planStartDate || '2026-12-09').split('-');
+            var ep = state.goalDeadlineDate.split('-');
+            var dStart = new Date(parseInt(sp[0], 10), parseInt(sp[1], 10) - 1, parseInt(sp[2], 10));
+            var dEnd = new Date(parseInt(ep[0], 10), parseInt(ep[1], 10) - 1, parseInt(ep[2], 10));
+            var diffDays = Math.round((dEnd - dStart) / 86400000);
+            state.goalWeeks = Math.min(52, Math.max(2, Math.round(diffDays / 7) || 12));
           }
         }
 
@@ -1345,80 +1736,72 @@
 
         mphInput.value = state.goalMph.toFixed(1);
         mphSlider.value = state.goalMph.toFixed(1);
-
         var mileSec = Math.round(3600 / state.goalMph);
         minInput.value = Math.floor(mileSec / 60);
         secInput.value = (mileSec % 60 < 10 ? '0' : '') + (mileSec % 60);
         distInput.value = state.goalDist.toFixed(1);
         weeksInput.value = state.goalWeeks;
-        deadlineInput.value = state.goalDeadlineDate;
         startInput.value = state.planStartDate;
+        deadlineInput.value = state.goalDeadlineDate;
 
         var totalTargetSec = (state.goalDist / state.goalMph) * 3600;
         var targetVdot = calculateVDOT(state.goalDist * 1609.344, totalTargetSec / 60);
         var paceStr = mphToPaceStr(state.goalMph);
         var totalStr = formatTime(totalTargetSec);
-        var targetDateLabel = addDaysToDateStr(state.goalDeadlineDate, 0);
 
         byId('headerBadgeMph').textContent = state.goalMph.toFixed(1);
         byId('headerGoalSummary').textContent =
           state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + paceStr + '/mi • ' + totalStr + ')';
-        byId('headerDeadlineSummary').textContent = state.goalWeeks + ' Weeks (By ' + targetDateLabel + ')';
-        byId('goalTargetDateBadge').textContent = state.goalWeeks + ' Wks • By ' + targetDateLabel;
+        byId('headerDeadlineSummary').textContent = state.goalWeeks + ' Weeks (' + formatShortDate(state.goalDeadlineDate) + ')';
+        byId('goalTargetDateBadge').textContent = state.goalWeeks + ' Wks';
         byId('goalTotalTimeDisplay').textContent = totalStr;
         byId('goalTargetVdotDisplay').textContent = targetVdot.toFixed(1);
         byId('kpiTargetVdot').textContent = targetVdot.toFixed(1);
         byId('kpiDistLabel').textContent = 'Current ' + state.goalDist.toFixed(1) + '-Mi Ability';
         byId('chartTitle').textContent =
-          state.goalWeeks + '-Week Adaptive Trajectory vs. ' + state.goalMph.toFixed(1) + ' MPH Goal';
+          state.goalWeeks + '-Week ' + state.goalDist.toFixed(2) + '-Mile Trajectory vs. ' + state.goalMph.toFixed(1) + ' MPH Goal';
         byId('chartTargetLegend').textContent = state.goalMph.toFixed(1) + ' MPH Goal';
-        byId('peerGoalTitle').textContent = state.goalDist.toFixed(1) + '-Mi Goal';
+        byId('peerGoalTitle').textContent = 'Your ' + state.goalDist.toFixed(1) + '-Mi Goal';
         byId('peerGoalRef').textContent = state.goalMph.toFixed(2) + ' mph (' + totalStr + ')';
-
-        var goal3MiMph = mphFromVDOT(targetVdot, 3.0);
-        var goal3MiSec = (3.0 / goal3MiMph) * 3600;
-        var goalPeer = getPeerComparison(goal3MiSec);
-        byId('peerGoalPctLabel').textContent = goalPeer.percentile + 'th %ile Rank';
       }
 
       function computeEngine() {
-        var sorted = state.workouts.slice().sort(function (a, b) {
-          return (b.date || '').localeCompare(a.date || '');
-        });
-
         var speedVdots = [];
         var threshVdots = [];
         var baseVdots = [];
         var latestIncline = 0.0;
-        var ellipticalCount = 0;
+        var ellipticalBoost = 0;
+        var sorenessSum = 0;
+        var sorenessCount = 0;
+        var recentSoreness = 3;
+        var recentSorenessArea = 'None / Fresh';
 
-        var recentSorenessSum = 0;
-        var recentCount = Math.min(3, sorted.length);
-        var latestSorenessArea = 'None / Fresh';
-
-        for (var i = 0; i < sorted.length; i++) {
-          var w = sorted[i];
+        for (var i = 0; i < state.workouts.length; i++) {
+          var w = state.workouts[i];
           if (i === 0) {
-            latestIncline = typeof w.incline === 'number' ? w.incline : 0.0;
-            latestSorenessArea = w.sorenessArea || 'None / Fresh';
+            if (typeof w.incline === 'number') latestIncline = w.incline;
+            if (typeof w.soreness === 'number') {
+              recentSoreness = w.soreness;
+              recentSorenessArea = w.sorenessArea || 'None / Fresh';
+            }
           }
-          if (i < 3) {
-            recentSorenessSum += (typeof w.soreness === 'number' ? w.soreness : 3);
+          if (typeof w.soreness === 'number') {
+            sorenessSum += w.soreness;
+            sorenessCount++;
           }
 
           var incMult = 1 + ((w.incline || 0) * 0.015);
-          var rpe = typeof w.rpe === 'number' ? w.rpe : 7;
-          var rpeFactor = rpe <= 6 ? 0.91 : (rpe === 7 ? 0.95 : (rpe === 8 ? 0.98 : 1.0));
+          var rpeAdj = w.rpe ? (1 + (9 - w.rpe) * 0.006) : 1.0;
 
           if (w.type === 'speed' && w.reps && w.reps.length) {
-            var tSec = 0;
-            var tMi = 0;
+            var totalSec = 0;
+            var totalMi = 0;
             for (var r = 0; r < w.reps.length; r++) {
-              tSec += w.reps[r].sec;
-              tMi += w.reps[r].mph * (w.reps[r].sec / 3600);
+              totalSec += w.reps[r].sec;
+              totalMi += w.reps[r].mph * (w.reps[r].sec / 3600);
             }
-            if (tSec > 0 && tMi > 0) {
-              var avgMph = tMi / (tSec / 3600);
+            if (totalSec > 0 && totalMi > 0) {
+              var avgMph = totalMi / (totalSec / 3600);
               var eq1MiMins = (60 / avgMph) * 1.115;
               speedVdots.push(calculateVDOT(1609.344, eq1MiMins) * incMult);
             }
@@ -1430,18 +1813,18 @@
           } else if (w.type === 'base') {
             var bDist = w.dist || 2.0;
             var bMin = (w.totalSec || 1200) / 60;
-            var eff = w.isMaxEffort ? 1.0 : rpeFactor;
-            baseVdots.push(calculateVDOT(bDist * 1609.344, bMin * eff) * incMult);
+            var effortFactor = w.isMaxEffort ? 1.0 : 0.90;
+            baseVdots.push(calculateVDOT(bDist * 1609.344, bMin * effortFactor) * incMult * rpeAdj);
           } else if (w.type === 'elliptical') {
-            ellipticalCount++;
+            ellipticalBoost = Math.min(0.85, ellipticalBoost + 0.25);
           }
         }
 
         function avgArr(arr) {
           if (!arr.length) return null;
-          var sum = 0;
-          for (var j = 0; j < arr.length; j++) sum += arr[j];
-          return sum / arr.length;
+          var s = 0;
+          for (var j = 0; j < arr.length; j++) s += arr[j];
+          return s / arr.length;
         }
 
         var speedVdot = avgArr(speedVdots);
@@ -1449,11 +1832,11 @@
         var baseVdot = avgArr(baseVdots);
 
         var weights = [];
-        if (speedVdot !== null) weights.push({ val: speedVdot, w: 0.26 });
+        if (speedVdot !== null) weights.push({ val: speedVdot, w: 0.28 });
         if (threshVdot !== null) weights.push({ val: threshVdot, w: 0.34 });
-        if (baseVdot !== null) weights.push({ val: baseVdot, w: 0.40 });
+        if (baseVdot !== null) weights.push({ val: baseVdot, w: 0.38 });
 
-        var effectiveVdot = 35.5;
+        var effectiveVdot = 36.1;
         if (weights.length > 0) {
           var wSum = 0;
           var vSum = 0;
@@ -1461,14 +1844,12 @@
             wSum += weights[k].w;
             vSum += weights[k].val * weights[k].w;
           }
-          effectiveVdot = (vSum / wSum) + Math.min(0.75, ellipticalCount * 0.25);
+          effectiveVdot = (vSum / wSum) + ellipticalBoost;
         }
-
-        var avgSoreness = recentCount > 0 ? recentSorenessSum / recentCount : 3.0;
-        var highSoreness = avgSoreness >= 5.5;
 
         var targetGoalSec = (state.goalDist / state.goalMph) * 3600;
         var targetVdot = calculateVDOT(state.goalDist * 1609.344, targetGoalSec / 60);
+        var vdotGap = Math.max(0, targetVdot - effectiveVdot);
 
         var currentGoalDistMph = mphFromVDOT(effectiveVdot, state.goalDist);
         var currentGoalDistSec = (state.goalDist / currentGoalDistMph) * 3600;
@@ -1476,155 +1857,132 @@
         var current1MiSec = 3600 / current1MiMph;
         var current3MiMph = mphFromVDOT(effectiveVdot, 3.0);
         var current3MiSec = (3.0 / current3MiMph) * 3600;
+        var goal3MiMph = mphFromVDOT(targetVdot, 3.0);
+        var goal3MiSec = (3.0 / goal3MiMph) * 3600;
 
         var goalProximityPct = Math.min(100, (currentGoalDistMph / state.goalMph) * 100);
         var mphGap = state.goalMph - currentGoalDistMph;
         var timeGapSec = Math.max(0, currentGoalDistSec - targetGoalSec);
 
-        var vdotGap = Math.max(0, targetVdot - effectiveVdot);
-        var legMult = { 0: 1.08, 1: 1.04, 2: 1.00, 3: 0.90 }[state.legDays] || 1.0;
-        var naturalWeeklyGain = 0.56 * legMult;
-        var expectedWeeks = vdotGap <= 0.1 ? 1 : Math.max(2, Math.ceil(vdotGap / naturalWeeklyGain));
-        var requiredWeeklyGain = vdotGap / Math.max(1, state.goalWeeks);
+        var runsWk = parseInt(state.runsPerWeek, 10) || 4;
+        var runsMult = { 2: 0.65, 3: 0.85, 4: 1.0, 5: 1.15, 6: 1.25 }[runsWk] || 1.0;
+        var legMult = { 0: 1.08, 1: 1.04, 2: 1.0, 3: 0.90 }[state.legDays] || 1.0;
+        var naturalWeeklyVdotGain = 0.56 * runsMult * legMult;
+        var naturalWeeksNeeded = vdotGap <= 0.05 ? 0 : Math.max(1, Math.ceil(vdotGap / naturalWeeklyVdotGain));
+        var requiredWeeklyVdotGain = state.goalWeeks > 0 ? (vdotGap / state.goalWeeks) : 0;
 
-        var feasibility = 'On Track';
-        if (requiredWeeklyGain > 0.78) feasibility = 'Aggressive';
-        else if (requiredWeeklyGain > 0.58) feasibility = 'Challenging';
-        else feasibility = 'Achievable';
+        var feasibility = 'Achievable';
+        if (vdotGap <= 0.05) feasibility = 'Goal Met!';
+        else if (requiredWeeklyVdotGain > naturalWeeklyVdotGain * 1.35) feasibility = 'Aggressive';
+        else if (requiredWeeklyVdotGain > naturalWeeklyVdotGain * 1.05) feasibility = 'Stretch';
 
         var weeklyPlan = [];
-        var runningVdot = effectiveVdot;
+        var totalWeeks = state.goalWeeks;
+        var avgSoreness = sorenessCount > 0 ? (sorenessSum / sorenessCount) : 3.0;
+        var highSorenessActive = recentSoreness >= 6;
 
-        for (var wk = 1; wk <= state.goalWeeks; wk++) {
-          var progressRatio = wk / state.goalWeeks;
-          var isDeload = (wk % 4 === 0 && wk < state.goalWeeks);
-          var isPeakWeek = (wk === state.goalWeeks);
-          var isWeek1Recovery = (wk === 1 && highSoreness);
+        for (var wk = 1; wk <= totalWeeks; wk++) {
+          var isDeload = (wk % 4 === 0 && wk < totalWeeks);
+          var isPeak = (wk === totalWeeks);
+          var progressRatio = totalWeeks === 1 ? 1 : (wk / totalWeeks);
+          var plannedVdot = effectiveVdot + vdotGap * Math.pow(progressRatio, 0.92);
+          if (isDeload) plannedVdot -= vdotGap * 0.04;
 
-          var stepGain = requiredWeeklyGain * (isDeload ? 0.55 : 1.05);
-          runningVdot = Math.min(targetVdot + 0.3, effectiveVdot + vdotGap * progressRatio);
+          var wkGoalMph = mphFromVDOT(plannedVdot, state.goalDist);
+          var wk1MiMph = mphFromVDOT(plannedVdot, 1.0);
+          var wkThreshMph = Math.round(mphFromVDOT(plannedVdot, 2.2) * 10) / 10;
+          var wkSpeedMph = Math.min(13.5, Math.round((wk1MiMph * 1.13) * 10) / 10);
+          var wkEasyMph = Math.max(5.0, Math.round((wkGoalMph * 0.78) * 10) / 10);
+          var wkStartIso = addDaysToIsoStr(state.planStartDate, (wk - 1) * 7);
+          var wkEndIso = addDaysToIsoStr(state.planStartDate, wk * 7 - 1);
 
-          var wkGoalDistMph = mphFromVDOT(runningVdot, state.goalDist);
-          var wk1MiMph = mphFromVDOT(runningVdot, 1.0);
-          var wkThreshMph = mphFromVDOT(runningVdot, 2.2);
-          var wkBaseMph = mphFromVDOT(runningVdot, 5.0);
-          var wkSpeedMph = Math.min(13.5, wk1MiMph * 1.12);
+          var phaseLabel = 'Aerobic & Threshold Build';
+          if (wk === 1) phaseLabel = 'Current Week — Tendon & Base Calibration';
+          else if (isDeload) phaseLabel = 'Deload & Supercompensation Week (-25% Volume)';
+          else if (isPeak) phaseLabel = 'Peak Taper & Goal Time Trial Execution';
+          else if (progressRatio > 0.65) phaseLabel = 'Goal-Pace Specificity & Lactate Lock-In';
 
-          if (isWeek1Recovery) {
-            wkBaseMph = Math.max(5.2, wkBaseMph - 0.3);
-            wkThreshMph = Math.max(6.8, wkThreshMph - 0.2);
-          }
-
-          var speedRepsCount = isDeload ? 4 : (wk <= 3 ? 6 : 7);
-          var speedSec = isDeload ? 40 : Math.min(75, 45 + Math.floor(wk * 2.5));
-          var threshSets = isDeload ? 3 : (wk <= 2 ? 3 : 4);
-          var threshMins = isDeload ? 3 : (wk <= 4 ? 3 : 4);
-          var baseMiles = isDeload
-            ? Math.max(2.0, state.goalDist * 0.75)
-            : Math.min(Math.max(3.5, state.goalDist * 1.25), 2.5 + wk * 0.15);
-
-          var phaseTitle = 'Aerobic & Threshold Build';
-          if (isWeek1Recovery) phaseTitle = 'Recovery-Adjusted Base & Form Reset';
-          else if (isDeload) phaseTitle = 'Absorption & Deload Week';
-          else if (isPeakWeek) phaseTitle = 'Goal Execution / Time Trial Week';
-          else if (progressRatio > 0.7) phaseTitle = 'Race-Pace Lock-In & Speed Endurance';
-
-          var startLabel = addDaysToDateStr(state.planStartDate, (wk - 1) * 7);
-          var endLabel = addDaysToDateStr(state.planStartDate, wk * 7 - 1);
+          var repSec = isDeload ? 45 : Math.min(90, 45 + Math.floor((wk - 1) * 4));
+          var repCount = isDeload ? 4 : 6;
+          var threshMin = isDeload ? 3 : Math.min(6, 3 + Math.floor((wk - 1) / 3));
+          var longMin = isDeload ? 22 : Math.min(42, 25 + Math.floor((wk - 1) * 1.5));
 
           var sessions = [];
-          if (isPeakWeek) {
-            sessions = [
-              { day: 'Day 1', label: 'Sharpener Intervals', detail: '4 × 45s @ ' + wkSpeedMph.toFixed(1) + ' mph (90s walk rest)' },
-              { day: 'Day 2', label: 'Easy Shakeout Jog', detail: '1.5 mi @ ' + wkBaseMph.toFixed(1) + ' mph (HR < 145 bpm)' },
-              { day: 'Day 3', label: 'GOAL TIME TRIAL', detail: state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + formatTime(targetGoalSec) + ')' },
-              { day: 'Day 4', label: 'Recovery Flush', detail: '25 min easy elliptical or walk' }
-            ];
+          if (isPeak) {
+            sessions.push({ day: 'Day 1', type: 'Primer', rx: '4 × 30s @ ' + state.goalMph.toFixed(1) + ' mph (90s walk rest) — neuromuscular crispness' });
+            sessions.push({ day: 'Day 2', type: 'Flush', rx: '20 min easy Elliptical (135 SPM) + glute/hip mobility' });
+            sessions.push({ day: 'Day 3', type: 'Rest', rx: 'Full rest + hydration & carbs before goal effort' });
+            sessions.push({ day: 'Day 4', type: 'GOAL TRIAL', rx: state.goalDist.toFixed(2) + ' mi @ ' + state.goalMph.toFixed(1) + ' mph (' + formatTime(targetGoalSec) + ' target)' });
           } else {
-            sessions = [
-              {
-                day: 'Day 1',
-                label: 'Speed & VO2 Intervals',
-                detail: speedRepsCount + ' × ' + speedSec + 's @ ' + wkSpeedMph.toFixed(1) + ' mph (' + mphToPaceStr(wkSpeedMph) + '/mi) • 75s walk'
-              },
-              {
-                day: 'Day 2',
-                label: 'Lactate Threshold Cruise',
-                detail: threshSets + ' × ' + threshMins + ' min @ ' + wkThreshMph.toFixed(1) + ' mph (' + mphToPaceStr(wkThreshMph) + '/mi) • 60s rest'
-              },
-              {
-                day: 'Day 3',
-                label: 'Continuous Zone 2 Base',
-                detail: baseMiles.toFixed(2) + ' mi @ ' + wkBaseMph.toFixed(1) + ' mph (' + mphToPaceStr(wkBaseMph) + '/mi • HR < 155)'
-              },
-              {
-                day: 'Day 4',
-                label: 'Elliptical Aerobic Flush',
-                detail: (isDeload ? 25 : 35) + ' min @ 138–145 SPM (flat heels, glute focus)'
-              }
-            ];
-            if (requiredWeeklyGain > 0.52 && !isDeload && !isWeek1Recovery) {
-              sessions.push({
-                day: 'Day 5',
-                label: 'Bonus Zone 2 Accelerator',
-                detail: '2.25 mi @ ' + wkBaseMph.toFixed(1) + ' mph (1.0% incline)'
-              });
+            var s1Note = (wk === 1 && highSorenessActive)
+              ? 'Converted to 35 min Elliptical Flush (140 SPM, Lvl 8) due to ' + recentSoreness + '/10 ' + recentSorenessArea + ' soreness'
+              : repCount + ' × ' + repSec + 's @ ' + wkSpeedMph.toFixed(1) + ' mph (60–75s walk recovery)';
+            sessions.push({ day: 'Session 1', type: (wk === 1 && highSorenessActive) ? 'Recovery Flush' : 'Speed / VO2', rx: s1Note });
+            if (runsWk >= 3) {
+              sessions.push({ day: 'Session 2', type: 'Threshold', rx: '3 × ' + threshMin + ' min @ ' + wkThreshMph.toFixed(1) + ' mph (60s jog/walk rest)' });
+            }
+            sessions.push({ day: 'Session ' + (runsWk >= 3 ? '3' : '2'), type: 'Base Run', rx: longMin + ' min continuous @ ' + wkEasyMph.toFixed(1) + '–' + (wkEasyMph + 0.3).toFixed(1) + ' mph (conversational)' });
+            if (runsWk >= 4) {
+              sessions.push({ day: 'Session 4', type: 'Elliptical', rx: (isDeload ? 25 : 35) + ' min low-impact flush @ 138–145 SPM (heels flat)' });
+            }
+            if (runsWk >= 5) {
+              sessions.push({ day: 'Session 5', type: 'Zone 2 Run', rx: '25 min easy aerobic run @ ' + wkEasyMph.toFixed(1) + ' mph (HR < 150 bpm)' });
+            }
+            if (runsWk >= 6) {
+              sessions.push({ day: 'Session 6', type: 'Strides + Easy', rx: '20 min easy jog + 4 × 20s relaxed strides @ ' + wkGoalMph.toFixed(1) + ' mph' });
             }
           }
 
           weeklyPlan.push({
             week: wk,
-            dateRange: startLabel + ' – ' + endLabel,
-            phaseTitle: phaseTitle,
+            dateRange: formatShortDate(wkStartIso) + ' – ' + formatShortDate(wkEndIso),
+            phaseLabel: phaseLabel,
             isDeload: isDeload,
-            isPeakWeek: isPeakWeek,
-            isWeek1Recovery: isWeek1Recovery,
-            projGoalMph: wkGoalDistMph,
-            projGoalTimeSec: (state.goalDist / wkGoalDistMph) * 3600,
-            vdot: runningVdot,
+            isPeak: isPeak,
+            plannedVdot: plannedVdot,
+            projectedMph: wkGoalMph,
+            projectedTimeSec: (state.goalDist / wkGoalMph) * 3600,
             sessions: sessions
           });
         }
 
         return {
-          sortedWorkouts: sorted,
           latestIncline: latestIncline,
-          latestSorenessArea: latestSorenessArea,
-          avgSoreness: avgSoreness,
-          highSoreness: highSoreness,
           speedVdot: speedVdot,
           threshVdot: threshVdot,
           baseVdot: baseVdot,
           effectiveVdot: effectiveVdot,
           targetVdot: targetVdot,
-          targetGoalSec: targetGoalSec,
           currentGoalDistMph: currentGoalDistMph,
           currentGoalDistSec: currentGoalDistSec,
           current1MiSec: current1MiSec,
-          current3MiSec: current3MiSec,
           goalProximityPct: goalProximityPct,
           mphGap: mphGap,
           timeGapSec: timeGapSec,
-          expectedWeeks: expectedWeeks,
+          naturalWeeksNeeded: naturalWeeksNeeded,
           feasibility: feasibility,
+          avgSoreness: avgSoreness,
+          recentSoreness: recentSoreness,
+          recentSorenessArea: recentSorenessArea,
+          highSorenessActive: highSorenessActive,
           currentPeer: getPeerComparison(current3MiSec),
+          goalPeer: getPeerComparison(goal3MiSec),
           weeklyPlan: weeklyPlan
         };
       }
 
       function renderRepsTable() {
         var tbody = byId('repsTableBody');
+        if (!tbody) return;
         var html = '';
         var totalSec = 0;
         var totalMi = 0;
-
         for (var i = 0; i < state.draftReps.length; i++) {
           var rep = state.draftReps[i];
           var distMi = rep.mph * (rep.sec / 3600);
           totalSec += rep.sec;
           totalMi += distMi;
-
-          html += '<tr class="border-b border-slate-800/60 last:border-none">' +
+          html += '<tr class="border-b border-slate-800/60">' +
             '<td class="mono py-1.5 font-bold text-slate-400">#' + (i + 1) + '</td>' +
             '<td class="py-1.5"><input type="number" step="0.1" min="5.0" max="15.0" data-rep-idx="' + i + '" data-field="mph" value="' + rep.mph.toFixed(1) + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
             '<td class="py-1.5"><input type="number" step="5" min="10" max="300" data-rep-idx="' + i + '" data-field="sec" value="' + rep.sec + '" class="mono w-16 rounded border border-slate-700 bg-slate-900 px-1.5 py-1 text-xs font-bold text-white" /></td>' +
@@ -1632,56 +1990,48 @@
           '</tr>';
         }
         tbody.innerHTML = html;
-
         var avgMph = totalSec > 0 ? totalMi / (totalSec / 3600) : 0;
         byId('intervalSummaryBadge').textContent = totalMi.toFixed(2) + ' mi • ' + avgMph.toFixed(2) + ' mph';
         byId('totalIntervalTime').textContent = formatTime(totalSec);
       }
 
-      function renderWorkoutHistory(sortedWorkouts) {
+      function renderWorkoutHistory(engine) {
         var list = byId('workoutHistoryList');
-        byId('loggedCountBadge').textContent = sortedWorkouts.length + ' Runs';
+        if (!list) return;
+        byId('loggedCountBadge').textContent = state.workouts.length + ' Runs';
+        byId('avgSorenessBadge').textContent = 'Avg Soreness: ' + engine.avgSoreness.toFixed(1) + '/10';
 
-        if (!sortedWorkouts.length) {
-          list.innerHTML = '<p class="py-6 text-center text-xs text-slate-500">No workouts logged yet. Add your first session above!</p>';
+        if (!state.workouts.length) {
+          list.innerHTML = '<p class="py-6 text-center text-xs text-slate-400">No workouts logged yet. Add your first session above!</p>';
           return;
         }
 
-        var typeLabels = {
-          speed: 'SPEED',
-          threshold: 'THRESHOLD',
-          base: 'BASE RUN',
-          elliptical: 'ELLIPTICAL'
-        };
-
+        var typeLabels = { speed: 'SPEED', threshold: 'THRESHOLD', base: 'BASE RUN', elliptical: 'ELLIPTICAL' };
         var html = '';
-        for (var i = 0; i < sortedWorkouts.length; i++) {
-          var w = sortedWorkouts[i];
+        for (var i = 0; i < state.workouts.length; i++) {
+          var w = state.workouts[i];
           var isEditing = state.editingWorkoutId === w.id;
-          var rpeVal = typeof w.rpe === 'number' ? w.rpe : 7;
-          var sorVal = typeof w.soreness === 'number' ? w.soreness : 3;
-          var sorColor = sorVal >= 6 ? 'text-rose-300 border-rose-500/40 bg-rose-500/15' : 'text-slate-300 border-slate-700 bg-slate-800';
-
-          html += '<div class="rounded-xl border ' + (isEditing ? 'border-amber-400 bg-amber-500/10' : 'border-slate-800 bg-slate-950/90') + ' p-3 text-xs">' +
+          var rpeTxt = w.rpe ? 'RPE ' + w.rpe + '/10' : '';
+          var sorTxt = w.soreness ? 'Soreness ' + w.soreness + '/10' + (w.sorenessArea && w.sorenessArea !== 'None / Fresh' ? ' (' + w.sorenessArea + ')' : '') : '';
+          html += '<div class="rounded-xl border ' + (isEditing ? 'border-amber-400 bg-amber-500/10' : 'border-slate-800 bg-slate-950') + ' p-3 text-xs">' +
             '<div class="flex items-start justify-between gap-2">' +
-              '<div class="space-y-1">' +
-                '<div class="flex flex-wrap items-center gap-1.5">' +
+              '<div>' +
+                '<div class="mb-1 flex flex-wrap items-center gap-1.5">' +
                   '<span class="mono rounded border border-teal-500/30 bg-teal-500/15 px-1.5 py-0.5 text-[10px] font-bold text-teal-300">' + (typeLabels[w.type] || 'RUN') + '</span>' +
-                  '<span class="mono text-[11px] font-semibold text-slate-300">' + (w.date || '') + '</span>' +
-                  '<span class="text-[11px] text-slate-400">• ' + (w.timeOfDay || 'Evening (PM)') + '</span>' +
+                  '<span class="mono text-[11px] text-slate-400">' + w.date + (w.timeOfDay ? ' • ' + w.timeOfDay : '') + '</span>' +
                 '</div>' +
-                '<strong class="block text-sm text-white">' + w.title + '</strong>' +
-                '<p class="mono text-[11px] text-slate-300">' + w.summary + '</p>' +
-                '<div class="flex flex-wrap items-center gap-1.5 pt-1">' +
-                  '<span class="mono rounded border border-amber-500/30 bg-amber-500/10 px-1.5 py-0.5 text-[10px] text-amber-300">RPE ' + rpeVal + '/10</span>' +
-                  '<span class="mono rounded border ' + sorColor + ' px-1.5 py-0.5 text-[10px]">Soreness ' + sorVal + '/10 (' + (w.sorenessArea || 'None') + ')</span>' +
-                  (w.avgHr ? '<span class="mono text-[10px] text-slate-400">' + w.avgHr + ' bpm</span>' : '') +
+                '<strong class="block text-white">' + w.title + '</strong>' +
+                '<span class="mono mt-0.5 block text-[11px] text-slate-300">' + w.summary + '</span>' +
+                '<div class="mt-1.5 flex flex-wrap gap-1.5 text-[10px]">' +
+                  (rpeTxt ? '<span class="mono rounded bg-slate-900 px-1.5 py-0.5 text-amber-300">' + rpeTxt + '</span>' : '') +
+                  (sorTxt ? '<span class="mono rounded bg-slate-900 px-1.5 py-0.5 text-rose-300">' + sorTxt + '</span>' : '') +
+                  (w.avgHr ? '<span class="mono rounded bg-slate-900 px-1.5 py-0.5 text-slate-300">' + w.avgHr + ' bpm</span>' : '') +
                 '</div>' +
-                (w.notes ? '<p class="pt-0.5 text-[11px] italic text-slate-400">"' + w.notes + '"</p>' : '') +
+                (w.notes ? '<p class="mt-1 text-[11px] italic text-slate-400">"' + w.notes + '"</p>' : '') +
               '</div>' +
               '<div class="flex shrink-0 items-center gap-1">' +
-                '<button type="button" data-edit-id="' + w.id + '" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2.5 py-1 text-[11px] font-bold text-indigo-300 hover:bg-indigo-500/30">Edit</button>' +
-                '<button type="button" data-del-id="' + w.id + '" class="rounded-lg px-2 py-1 text-sm font-bold text-slate-500 hover:bg-rose-500/15 hover:text-rose-400" title="Delete">×</button>' +
+                '<button type="button" data-edit-id="' + w.id + '" class="rounded-lg border border-indigo-500/40 bg-indigo-500/15 px-2 py-1 text-[11px] font-bold text-indigo-300 hover:brightness-110">Edit</button>' +
+                '<button type="button" data-del-id="' + w.id + '" class="rounded-lg px-2 py-1 text-sm font-bold text-slate-500 hover:text-rose-400" title="Delete">×</button>' +
               '</div>' +
             '</div>' +
           '</div>';
@@ -1704,8 +2054,10 @@
         var panels = ['Speed', 'Threshold', 'Base', 'Elliptical'];
         for (var j = 0; j < panels.length; j++) {
           var el = byId('logPanel' + panels[j]);
-          if (panels[j].toLowerCase() === tabName) el.classList.remove('hidden');
-          else el.classList.add('hidden');
+          if (el) {
+            if (panels[j].toLowerCase() === tabName) el.classList.remove('hidden');
+            else el.classList.add('hidden');
+          }
         }
       }
 
@@ -1724,13 +2076,13 @@
         byId('logDateInput').value = target.date || '2026-12-14';
         byId('logTimeOfDayInput').value = target.timeOfDay || 'Evening (PM)';
         byId('logInclineInput').value = typeof target.incline === 'number' ? target.incline.toFixed(1) : '0.0';
-        byId('logRpeInput').value = typeof target.rpe === 'number' ? target.rpe : 7;
-        byId('logRpeValLabel').textContent = byId('logRpeInput').value + '/10';
-        byId('logSorenessInput').value = typeof target.soreness === 'number' ? target.soreness : 3;
-        byId('logSorenessValLabel').textContent = byId('logSorenessInput').value + '/10';
+        byId('logRpeInput').value = target.rpe || 7;
+        byId('logRpeValLabel').textContent = (target.rpe || 7) + '/10';
+        byId('logSorenessInput').value = target.soreness || 3;
+        byId('logSorenessValLabel').textContent = (target.soreness || 3) + '/10';
         byId('logSorenessAreaInput').value = target.sorenessArea || 'None / Fresh';
         byId('logNotesInput').value = target.notes || '';
-        byId('logHrInput').value = target.avgHr ? target.avgHr : '';
+        byId('logHrInput').value = target.avgHr || '';
 
         if (target.type === 'speed' && target.reps) {
           state.draftReps = JSON.parse(JSON.stringify(target.reps));
@@ -1754,78 +2106,82 @@
         byId('editingBannerText').textContent = 'Editing: ' + target.title;
         byId('editingBanner').classList.remove('hidden');
         byId('editingBanner').classList.add('flex');
-        byId('saveWorkoutBtn').textContent = 'Save Workout Changes';
-        renderWorkoutHistory(computeEngine().sortedWorkouts);
+        byId('saveWorkoutBtn').textContent = 'Save Changes';
+        renderWorkoutHistory(computeEngine());
       }
 
       function cancelEditWorkout() {
         state.editingWorkoutId = null;
-        byId('editingBanner').classList.add('hidden');
-        byId('editingBanner').classList.remove('flex');
-        byId('saveWorkoutBtn').textContent = '+ Save Workout';
+        var banner = byId('editingBanner');
+        if (banner) {
+          banner.classList.add('hidden');
+          banner.classList.remove('flex');
+        }
+        var btn = byId('saveWorkoutBtn');
+        if (btn) btn.textContent = '+ Save Workout';
       }
 
-      function renderWeeklyPlan(model) {
-        var filterBar = byId('weekFilterBar');
-        var fHtml = '<button type="button" data-wk-filter="all" class="wk-filter-btn rounded-lg ' +
-          (state.weekFilter === 'all' ? 'bg-teal-400 text-slate-950' : 'border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700') +
-          ' px-2.5 py-1 text-xs font-bold">All ' + state.goalWeeks + ' Weeks</button>';
-
-        for (var f = 1; f <= model.weeklyPlan.length; f++) {
-          var isAct = String(state.weekFilter) === String(f);
-          fHtml += '<button type="button" data-wk-filter="' + f + '" class="wk-filter-btn mono rounded-lg ' +
-            (isAct ? 'bg-teal-400 text-slate-950' : 'border border-slate-800 bg-slate-950 text-slate-400 hover:text-white') +
-            ' px-2.5 py-1 text-xs font-semibold">W' + f + '</button>';
+      function renderWeeklyPlan(engine) {
+        var alertBox = byId('recoveryAlertBox');
+        if (alertBox) {
+          if (engine.highSorenessActive) {
+            alertBox.classList.remove('hidden');
+            alertBox.innerHTML = '<strong>Recovery Adjustment Active:</strong> Your latest logged soreness is <strong>' +
+              engine.recentSoreness + '/10 (' + engine.recentSorenessArea + ')</strong>. Week 1 high-impact speed intervals have been converted into a low-impact Elliptical flush to protect your tendons while keeping aerobic fitness rising.';
+          } else {
+            alertBox.classList.add('hidden');
+          }
         }
-        filterBar.innerHTML = fHtml;
+
+        var filterBar = byId('weekFilterBar');
+        if (filterBar) {
+          var fHtml = '<button type="button" data-wk-filter="all" class="rounded-lg px-2.5 py-1 text-xs font-bold ' +
+            (state.weekFilter === 'all' ? 'bg-teal-400 text-slate-950' : 'border border-slate-800 bg-slate-950 text-slate-400') + '">All ' + engine.weeklyPlan.length + ' Wks</button>';
+          for (var w = 0; w < engine.weeklyPlan.length; w++) {
+            var wkNum = engine.weeklyPlan[w].week;
+            var active = String(state.weekFilter) === String(wkNum);
+            fHtml += '<button type="button" data-wk-filter="' + wkNum + '" class="mono rounded-lg px-2 py-1 text-xs font-bold ' +
+              (active ? 'bg-teal-400 text-slate-950' : 'border border-slate-800 bg-slate-950 text-slate-400') + '">W' + wkNum + '</button>';
+          }
+          filterBar.innerHTML = fHtml;
+        }
 
         var container = byId('weeklyPlanContainer');
+        if (!container) return;
         var html = '';
+        for (var i = 0; i < engine.weeklyPlan.length; i++) {
+          var wk = engine.weeklyPlan[i];
+          if (state.weekFilter !== 'all' && String(state.weekFilter) !== String(wk.week)) continue;
 
-        for (var i = 0; i < model.weeklyPlan.length; i++) {
-          var wp = model.weeklyPlan[i];
-          if (state.weekFilter !== 'all' && String(wp.week) !== String(state.weekFilter)) continue;
-
-          var badgeClass = wp.isPeakWeek
-            ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300'
-            : (wp.isDeload || wp.isWeek1Recovery
-              ? 'border-amber-500/40 bg-amber-500/15 text-amber-300'
-              : 'border-teal-500/30 bg-teal-500/10 text-teal-300');
-
-          var sessionsHtml = '';
-          for (var s = 0; s < wp.sessions.length; s++) {
-            var sess = wp.sessions[s];
-            sessionsHtml += '<div class="flex flex-col justify-between gap-1 rounded-lg border border-slate-800/80 bg-slate-950/90 px-3 py-2 text-xs sm:flex-row sm:items-center">' +
-              '<div class="flex items-center gap-2">' +
-                '<span class="mono rounded bg-slate-800 px-1.5 py-0.5 text-[10px] font-bold text-teal-300">' + sess.day + '</span>' +
-                '<strong class="text-slate-200">' + sess.label + '</strong>' +
+          var sHtml = '';
+          for (var s = 0; s < wk.sessions.length; s++) {
+            var sess = wk.sessions[s];
+            sHtml += '<div class="rounded-lg border border-slate-800 bg-slate-900/90 p-2.5 text-xs">' +
+              '<div class="mb-0.5 flex items-center justify-between">' +
+                '<span class="mono text-[10px] font-bold uppercase text-teal-300">' + sess.day + ' • ' + sess.type + '</span>' +
               '</div>' +
-              '<span class="mono text-[11px] text-slate-300">' + sess.detail + '</span>' +
+              '<p class="text-slate-200">' + sess.rx + '</p>' +
             '</div>';
           }
 
-          html += '<div class="rounded-xl border border-slate-800 bg-slate-950/50 p-4">' +
-            '<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2">' +
+          html += '<div class="rounded-xl border ' + (wk.isPeak ? 'border-teal-500/50' : 'border-slate-800') + ' bg-slate-950 p-4">' +
+            '<div class="mb-2.5 flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-2">' +
               '<div>' +
                 '<div class="flex items-center gap-2">' +
-                  '<strong class="text-sm font-bold text-white">Week ' + wp.week + '</strong>' +
-                  '<span class="mono text-xs text-slate-400">(' + wp.dateRange + ')</span>' +
-                  '<span class="rounded-md border px-2 py-0.5 text-[10px] font-bold ' + badgeClass + '">' + wp.phaseTitle + '</span>' +
+                  '<strong class="text-sm text-white">Week ' + wk.week + ' (' + wk.dateRange + ')</strong>' +
+                  '<span class="mono rounded bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-teal-300">Target: ' + wk.projectedMph.toFixed(2) + ' mph</span>' +
                 '</div>' +
+                '<p class="mt-0.5 text-[11px] text-slate-400">' + wk.phaseLabel + '</p>' +
               '</div>' +
-              '<div class="mono text-right text-xs">' +
-                '<span class="text-slate-400">Target Pace: </span>' +
-                '<strong class="text-teal-300">' + wp.projGoalMph.toFixed(2) + ' mph</strong>' +
-                '<span class="text-slate-500"> (' + formatTime(wp.projGoalTimeSec) + ')</span>' +
-              '</div>' +
+              '<span class="mono text-xs font-bold text-amber-300">Est. ' + state.goalDist.toFixed(1) + '-Mi: ' + formatTime(wk.projectedTimeSec) + '</span>' +
             '</div>' +
-            '<div class="space-y-1.5">' + sessionsHtml + '</div>' +
+            '<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">' + sHtml + '</div>' +
           '</div>';
         }
         container.innerHTML = html;
       }
 
-      function drawChart(model) {
+      function drawChart(engine) {
         var canvas = byId('progressionChart');
         if (!canvas || !canvas.getContext) return;
         var parent = canvas.parentElement;
@@ -1841,22 +2197,23 @@
         ctx.scale(dpr, dpr);
         ctx.clearRect(0, 0, width, height);
 
+        var t = getActiveTheme();
         var padL = 44;
-        var padR = 20;
-        var padT = 20;
+        var padR = 18;
+        var padT = 22;
         var padB = 30;
         var plotW = width - padL - padR;
         var plotH = height - padT - padB;
 
-        var points = [{ label: 'Now', mph: model.currentGoalDistMph }];
-        for (var i = 0; i < model.weeklyPlan.length; i++) {
+        var points = [{ label: 'Now', mph: engine.currentGoalDistMph }];
+        for (var i = 0; i < engine.weeklyPlan.length; i++) {
           points.push({
-            label: 'W' + model.weeklyPlan[i].week,
-            mph: model.weeklyPlan[i].projGoalMph
+            label: 'W' + engine.weeklyPlan[i].week,
+            mph: engine.weeklyPlan[i].projectedMph
           });
         }
 
-        var minVal = Math.floor((Math.min(model.currentGoalDistMph, state.goalMph) - 0.4) * 2) / 2;
+        var minVal = Math.floor((Math.min(engine.currentGoalDistMph, state.goalMph) - 0.4) * 2) / 2;
         var maxVal = Math.ceil((Math.max(points[points.length - 1].mph, state.goalMph) + 0.4) * 2) / 2;
         if (maxVal - minVal < 1.5) maxVal = minVal + 1.5;
 
@@ -1867,12 +2224,10 @@
           return padL + (idx / Math.max(1, points.length - 1)) * plotW;
         }
 
-        var th = getActiveTheme();
-
-        ctx.strokeStyle = th.grid;
+        ctx.strokeStyle = t.grid;
         ctx.lineWidth = 1;
-        ctx.fillStyle = th.muted;
-        ctx.font = '11px monospace';
+        ctx.fillStyle = t.muted;
+        ctx.font = '10px monospace';
         ctx.textAlign = 'right';
         ctx.textBaseline = 'middle';
 
@@ -1882,22 +2237,22 @@
           ctx.moveTo(padL, y);
           ctx.lineTo(width - padR, y);
           ctx.stroke();
-          ctx.fillText(v.toFixed(1), padL - 8, y);
+          ctx.fillText(v.toFixed(1), padL - 6, y);
         }
 
         var goalY = yFor(state.goalMph);
         ctx.save();
-        ctx.strokeStyle = th.goal;
+        ctx.strokeStyle = t.goal || t.a2;
         ctx.lineWidth = 2;
-        ctx.setLineDash([6, 4]);
+        ctx.setLineDash([5, 4]);
         ctx.beginPath();
         ctx.moveTo(padL, goalY);
         ctx.lineTo(width - padR, goalY);
         ctx.stroke();
         ctx.restore();
 
-        ctx.strokeStyle = th.a1;
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = t.a1;
+        ctx.lineWidth = 2.5;
         ctx.beginPath();
         for (var p = 0; p < points.length; p++) {
           var px = xFor(p);
@@ -1908,105 +2263,319 @@
         ctx.stroke();
 
         ctx.textAlign = 'center';
-        var labelStep = points.length > 14 ? 2 : 1;
+        var labelStep = points.length > 14 ? Math.ceil(points.length / 10) : 1;
         for (var d = 0; d < points.length; d++) {
           var dx = xFor(d);
           var dy = yFor(points[d].mph);
 
-          ctx.fillStyle = th.page;
+          ctx.fillStyle = t.a1;
           ctx.beginPath();
-          ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+          ctx.arc(dx, dy, 4, 0, Math.PI * 2);
           ctx.fill();
 
-          ctx.fillStyle = points[d].mph >= state.goalMph - 0.02 ? th.a2 : th.a1;
-          ctx.beginPath();
-          ctx.arc(dx, dy, 3.8, 0, Math.PI * 2);
-          ctx.fill();
-
-          if (d % labelStep === 0 || d === points.length - 1) {
-            ctx.fillStyle = th.text;
+          if (d === 0 || d === points.length - 1 || d % labelStep === 0) {
+            ctx.fillStyle = t.text;
             ctx.font = 'bold 10px monospace';
-            ctx.fillText(points[d].mph.toFixed(2), dx, dy - 12);
+            ctx.fillText(points[d].mph.toFixed(2), dx, dy - 11);
 
-            ctx.fillStyle = th.muted;
+            ctx.fillStyle = t.muted;
             ctx.font = '10px sans-serif';
             ctx.fillText(points[d].label, dx, height - 10);
           }
         }
       }
 
+      function applyCollapsedStates() {
+        var map = state.collapsedSections || {};
+        var btns = document.querySelectorAll('.collapse-toggle-btn');
+        var allCollapsed = btns.length > 0;
+        for (var i = 0; i < btns.length; i++) {
+          var targetId = btns[i].getAttribute('data-collapse-target');
+          var el = byId(targetId);
+          var isCollapsed = !!map[targetId];
+          if (!isCollapsed) allCollapsed = false;
+          if (el) {
+            if (isCollapsed) el.classList.add('hidden');
+            else el.classList.remove('hidden');
+          }
+          btns[i].textContent = isCollapsed ? 'Expand' : 'Collapse';
+        }
+        var masterBtn = byId('toggleCollapseAllBtn');
+        if (masterBtn) {
+          masterBtn.textContent = allCollapsed ? 'Expand All' : 'Collapse All';
+        }
+      }
+
+      function toggleSectionCollapse(targetId) {
+        if (!state.collapsedSections) state.collapsedSections = {};
+        state.collapsedSections[targetId] = !state.collapsedSections[targetId];
+        applyCollapsedStates();
+        if (!state.collapsedSections[targetId] && targetId === 'trajectoryBody') {
+          drawChart(computeEngine());
+        }
+        saveState();
+      }
+
+      function getDailyRunMap(runsWk) {
+        if (runsWk <= 2) return ['Speed & VO2 Max Intervals', 'Rest / Walk', 'Rest / Walk', 'Aerobic Base Run', 'Rest / Walk', 'Rest / Walk', 'Rest / Walk'];
+        if (runsWk === 3) return ['Speed & VO2 Max Intervals', 'Rest / Walk', 'Threshold Cruise', 'Rest / Walk', 'Aerobic Base Run', 'Rest / Walk', 'Rest / Walk'];
+        if (runsWk === 4) return ['Speed & VO2 Max Intervals', 'Rest / Walk', 'Threshold Cruise', 'Aerobic Base Run', 'Rest / Walk', 'Elliptical / Zone 2 Flush', 'Rest / Walk'];
+        if (runsWk === 5) return ['Speed & VO2 Max Intervals', 'Easy Recovery Jog', 'Threshold Cruise', 'Rest / Walk', 'Progression Run', 'Elliptical / Zone 2 Flush', 'Rest / Walk'];
+        return ['Speed & VO2 Max Intervals', 'Easy Recovery Jog', 'Threshold Cruise', 'Easy Zone 2 Run', 'Progression Run', 'Elliptical / Zone 2 Flush', 'Rest / Walk'];
+      }
+
+      function autoDistributeLifts(liftDays) {
+        var presets = {
+          1: ['rest', 'posterior', 'rest', 'rest', 'rest', 'rest', 'rest'],
+          2: ['rest', 'legs', 'rest', 'rest', 'push', 'rest', 'rest'],
+          3: ['rest', 'legs', 'rest', 'push', 'rest', 'pull', 'rest'],
+          4: ['rest', 'legs', 'push', 'rest', 'pull', 'posterior', 'rest'],
+          5: ['push', 'legs', 'pull', 'rest', 'posterior', 'mobility', 'rest'],
+          6: ['push', 'legs', 'pull', 'push', 'posterior', 'pull', 'rest']
+        };
+        state.weeklyLiftSchedule = (presets[liftDays] || presets[4]).slice();
+        var legCount = 0;
+        for (var i = 0; i < state.weeklyLiftSchedule.length; i++) {
+          if (state.weeklyLiftSchedule[i] === 'legs' || state.weeklyLiftSchedule[i] === 'posterior') legCount++;
+        }
+        state.legDays = Math.min(3, legCount);
+      }
+
+      function renderStrengthTab() {
+        var liftDays = parseInt(state.liftDaysPerWeek, 10) || 4;
+        var exCap = parseInt(state.exercisesPerSession, 10) || 4;
+        var focusKey = state.strengthFocus || 'hypertrophy';
+        var focusSpec = FOCUS_SPECS[focusKey] || FOCUS_SPECS.hypertrophy;
+
+        var liftSel = byId('liftDaysPerWeekSelect');
+        var exSel = byId('exercisesPerSessionSelect');
+        var focSel = byId('strengthFocusSelect');
+        if (liftSel) liftSel.value = String(liftDays);
+        if (exSel) exSel.value = String(exCap);
+        if (focSel) focSel.value = focusKey;
+
+        var badge = byId('strengthSplitBadge');
+        if (badge) badge.textContent = liftDays + ' Lift Days/Wk • ' + focusSpec.label + ' (' + focusSpec.short + ')';
+        var tag = byId('focusPrescriptionTag');
+        if (tag) tag.textContent = focusSpec.short;
+
+        var runsMap = getDailyRunMap(parseInt(state.runsPerWeek, 10) || 4);
+        var sched = state.weeklyLiftSchedule || ['rest', 'legs', 'push', 'rest', 'pull', 'posterior', 'rest'];
+        var grid = byId('weeklyCoordinatedGrid');
+        var splitKeys = Object.keys(state.strengthRoutines);
+
+        if (grid) {
+          var gHtml = '';
+          for (var d = 0; d < 7; d++) {
+            var liftKey = sched[d] || 'rest';
+            var isLiftDay = liftKey !== 'rest' && state.strengthRoutines[liftKey];
+            var runLabel = runsMap[d];
+            var isSpeedDay = runLabel.indexOf('Speed') !== -1 || runLabel.indexOf('Threshold') !== -1;
+            var legClash = isSpeedDay && (liftKey === 'legs' || liftKey === 'posterior');
+
+            var optionsHtml = '<option value="rest"' + (!isLiftDay ? ' selected' : '') + '>Rest / No Lift</option>';
+            for (var sk = 0; sk < splitKeys.length; sk++) {
+              var k = splitKeys[sk];
+              optionsHtml += '<option value="' + k + '"' + (liftKey === k ? ' selected' : '') + '>' + state.strengthRoutines[k].label + '</option>';
+            }
+
+            var previewExercises = '';
+            if (isLiftDay) {
+              var exList = state.strengthRoutines[liftKey].exercises.slice(0, exCap);
+              for (var e = 0; e < exList.length; e++) {
+                var ex = exList[e];
+                var flagged = ex.score === 'not_working';
+                previewExercises += '<li class="truncate text-[11px] ' + (flagged ? 'text-rose-300 line-through' : 'text-slate-300') + '">• ' +
+                  (flagged ? (ex.alt || ex.name) : ex.name) + '</li>';
+              }
+            } else {
+              previewExercises = '<li class="text-[11px] italic text-slate-500">Full muscular recovery &amp; glycogen reload</li>';
+            }
+
+            gHtml += '<div class="rounded-xl border ' + (legClash ? 'border-amber-500/50' : (isLiftDay ? 'border-teal-500/30' : 'border-slate-800')) + ' bg-slate-950 p-3">' +
+              '<div class="mb-2 flex items-center justify-between">' +
+                '<strong class="text-xs text-white">' + DAY_NAMES[d] + '</strong>' +
+                '<span class="mono rounded bg-slate-900 px-1.5 py-0.5 text-[10px] text-teal-300">' + (isLiftDay ? exCap + ' Ex • ' + focusSpec.short : 'Recovery') + '</span>' +
+              '</div>' +
+              '<div class="mb-2 rounded-lg border border-slate-800 bg-slate-900/90 px-2.5 py-1.5 text-[11px]">' +
+                '<span class="block text-[9px] font-bold uppercase text-slate-400">Run Plan</span>' +
+                '<strong class="text-slate-200">' + runLabel + '</strong>' +
+              '</div>' +
+              '<label class="mb-1 block text-[9px] font-bold uppercase text-slate-400">Strength Split</label>' +
+              '<select data-day-lift-idx="' + d + '" class="mb-2 w-full rounded-lg border border-slate-700 bg-slate-900 px-2 py-1 text-xs font-semibold text-white">' + optionsHtml + '</select>' +
+              '<ul class="space-y-0.5 border-t border-slate-800/80 pt-2">' + previewExercises + '</ul>' +
+              (legClash ? '<p class="mt-1.5 text-[10px] font-semibold text-amber-300">Note: Heavy lower body + hard run on same day</p>' : '') +
+            '</div>';
+          }
+          grid.innerHTML = gHtml;
+        }
+
+        var tabsEl = byId('strengthSplitTabs');
+        if (tabsEl) {
+          var tHtml = '';
+          for (var tk = 0; tk < splitKeys.length; tk++) {
+            var key = splitKeys[tk];
+            var active = state.activeStrengthSplit === key;
+            tHtml += '<button type="button" data-split-tab="' + key + '" class="rounded-lg px-2.5 py-1 text-xs font-bold transition ' +
+              (active ? 'bg-teal-400 text-slate-950' : 'border border-slate-800 bg-slate-950 text-slate-300 hover:border-slate-700') + '">' +
+              state.strengthRoutines[key].label.split(' (')[0] + '</button>';
+          }
+          tabsEl.innerHTML = tHtml;
+        }
+
+        var activeSplit = state.strengthRoutines[state.activeStrengthSplit] || state.strengthRoutines.legs;
+        var wuTitle = byId('strengthWarmupTitle');
+        var wuMob = byId('strengthWarmupMobility');
+        var wuRamp = byId('strengthWarmupRamp');
+        if (wuTitle && activeSplit) wuTitle.textContent = activeSplit.label.split(' (')[0] + ' Warm-Up & Ramp-Up Protocol';
+        if (wuMob && activeSplit) wuMob.textContent = activeSplit.warmupMobility || '• 90/90 hip switches, thoracic rotations × 6/side, band pull-aparts × 15';
+        if (wuRamp && activeSplit) wuRamp.textContent = activeSplit.warmupRamp || '• First compound lift: 8 reps @ 50% → 4 reps @ 70% → 2 reps @ 85% working weight';
+
+        var exContainer = byId('strengthExercisesContainer');
+        if (exContainer && activeSplit) {
+          var eHtml = '';
+          for (var idx = 0; idx < activeSplit.exercises.length; idx++) {
+            var item = activeSplit.exercises[idx];
+            var inSession = idx < exCap;
+            var sc = SCORE_META[item.score] || SCORE_META.doable;
+            var isNotWorking = item.score === 'not_working';
+
+            var scoreButtons = '';
+            var scoreKeys = ['doable', 'moderate', 'challenging', 'not_working'];
+            for (var skIdx = 0; skIdx < scoreKeys.length; skIdx++) {
+              var sKey = scoreKeys[skIdx];
+              var sMeta = SCORE_META[sKey];
+              var sel = item.score === sKey;
+              scoreButtons += '<button type="button" data-ex-id="' + item.id + '" data-ex-score="' + sKey + '" class="rounded-lg border px-2 py-1 text-[10px] font-bold transition ' +
+                (sel ? sMeta.cls : 'border-slate-800 bg-slate-900 text-slate-400 hover:text-white') + '">' + sMeta.label + '</button>';
+            }
+
+            eHtml += '<div class="rounded-xl border ' + (isNotWorking ? 'border-rose-500/40 bg-rose-500/10' : (inSession ? 'border-slate-800 bg-slate-950' : 'border-slate-800/50 bg-slate-950/50 opacity-70')) + ' p-3.5">' +
+              '<div class="flex flex-wrap items-start justify-between gap-3">' +
+                '<div>' +
+                  '<div class="flex flex-wrap items-center gap-2">' +
+                    '<span class="mono rounded bg-slate-900 px-2 py-0.5 text-[10px] font-bold ' + (inSession ? 'text-teal-300' : 'text-slate-500') + '">' +
+                      (inSession ? 'Active #' + (idx + 1) : 'Reserve #' + (idx + 1)) +
+                    '</span>' +
+                    '<strong class="text-sm text-white">' + item.name + '</strong>' +
+                    '<span class="mono text-xs text-amber-300">• ' + focusSpec.setsReps + ' (' + focusSpec.rest + ')</span>' +
+                  '</div>' +
+                  (isNotWorking
+                    ? '<p class="mt-1 text-xs font-semibold text-rose-300">Flagged as Not Working for Me → Recommended Swap: <strong class="text-emerald-300">' + (item.alt || 'Choose a pain-free variation') + '</strong></p>'
+                    : (item.alt ? '<p class="mt-1 text-[11px] text-slate-400">Alternative option: ' + item.alt + '</p>' : '')) +
+                '</div>' +
+                '<div class="flex flex-wrap items-center gap-1">' +
+                  scoreButtons +
+                  '<button type="button" data-del-ex-id="' + item.id + '" class="ml-1 rounded-lg px-2 py-1 text-xs font-bold text-slate-500 hover:text-rose-400" title="Remove exercise">×</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>';
+          }
+          exContainer.innerHTML = eHtml;
+        }
+      }
+
       function renderAll() {
-        applyTheme(state.themeId);
+        applyTheme();
         renderThemeGrid();
         syncGoalControls('sync');
-        var model = computeEngine();
 
-        byId('inclineBadge').textContent = model.latestIncline.toFixed(1) + '% Inc';
-        byId('kpiCurrentMph').textContent = model.currentGoalDistMph.toFixed(2);
-        byId('kpiCurrentPace').textContent = '(' + mphToPaceStr(model.currentGoalDistMph) + '/mi)';
-        byId('kpiCurrentGoalDistTime').textContent = formatTime(model.currentGoalDistSec);
+        var runsSel = byId('runsPerWeekSelect');
+        var legSel = byId('legDaysSelect');
+        if (runsSel) runsSel.value = String(state.runsPerWeek || 4);
+        if (legSel) legSel.value = String(state.legDays);
+
+        var engine = computeEngine();
+
+        byId('inclineBadge').textContent = engine.latestIncline.toFixed(1) + '% Inc';
+        byId('kpiCurrentMph').textContent = engine.currentGoalDistMph.toFixed(2);
+        byId('kpiCurrentPace').textContent = '(' + mphToPaceStr(engine.currentGoalDistMph) + '/mi)';
+        byId('kpiCurrentGoalDistTime').textContent = formatTime(engine.currentGoalDistSec);
 
         var gapEl = byId('kpiMphGap');
-        if (model.mphGap <= 0.02) {
+        if (engine.mphGap <= 0.02) {
           gapEl.textContent = 'Goal Met!';
-          gapEl.className = 'mono text-emerald-400';
+          gapEl.style.color = 'var(--accent-2)';
         } else {
-          gapEl.textContent = '-' + model.mphGap.toFixed(2) + ' mph';
-          gapEl.className = 'mono text-amber-400';
+          gapEl.textContent = '-' + engine.mphGap.toFixed(2) + ' mph';
         }
 
-        byId('kpiTimeGap').textContent = model.timeGapSec <= 1 ? 'On Target' : '+' + formatTime(model.timeGapSec) + ' to cut';
-        byId('kpiPredictedWeeks').textContent = model.expectedWeeks + ' Wks';
-        byId('kpiGoalPct').textContent = '(' + model.goalProximityPct.toFixed(1) + '% there)';
-        byId('kpiGoalBar').style.width = model.goalProximityPct.toFixed(1) + '%';
+        byId('kpiTimeGap').textContent = engine.timeGapSec <= 1 ? 'On Target' : '-' + formatTime(engine.timeGapSec) + ' to cut';
+        byId('kpiPredictedWeeks').textContent = engine.naturalWeeksNeeded === 0 ? 'Reached!' : engine.naturalWeeksNeeded + ' Wks';
+        byId('kpiGoalPct').textContent = '(' + engine.goalProximityPct.toFixed(1) + '% there)';
+        byId('kpiGoalBar').style.width = engine.goalProximityPct.toFixed(1) + '%';
 
         var feasBadge = byId('timelineFeasibilityBadge');
-        feasBadge.textContent = model.feasibility;
-        feasBadge.className = model.feasibility === 'Achievable'
-          ? 'rounded-md bg-emerald-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-300'
-          : 'rounded-md bg-amber-500/15 px-2 py-0.5 font-mono text-[10px] font-bold text-amber-300';
+        if (feasBadge) feasBadge.textContent = engine.feasibility;
 
-        byId('kpiVdot').textContent = model.effectiveVdot.toFixed(1);
-        byId('kpiCurrent1Mi').textContent = formatTime(model.current1MiSec);
+        byId('kpiReadinessBadge').textContent = engine.recentSoreness >= 6 ? 'Needs Flush' : 'Fresh / Ready';
+        byId('kpiVdot').textContent = engine.effectiveVdot.toFixed(1);
+        byId('kpiCurrent1Mi').textContent = formatTime(engine.current1MiSec);
 
-        var readBadge = byId('kpiReadinessBadge');
-        readBadge.textContent = model.highSoreness ? 'High Soreness' : 'Fresh / Ready';
-        readBadge.className = model.highSoreness
-          ? 'mono rounded-md border border-rose-500/40 bg-rose-500/15 px-2 py-0.5 text-[11px] text-rose-300'
-          : 'mono rounded-md border border-slate-700 bg-slate-800 px-2 py-0.5 text-[11px] text-indigo-300';
+        byId('kpiPeerPercentile').textContent = engine.currentPeer.percentile + 'th';
+        byId('kpiPeerTierBadge').textContent = engine.currentPeer.label;
+        byId('kpiPeerSummary').textContent = 'Faster than ~' + engine.currentPeer.percentile + '% of 23-year-old female runners';
+        byId('peerStandingTag').textContent = 'Current: ' + engine.currentPeer.percentile + 'th Percentile';
+        byId('peerGoalPctLabel').textContent = engine.goalPeer.percentile + 'th %ile Rank';
 
-        byId('avgSorenessBadge').textContent = 'Avg Soreness: ' + model.avgSoreness.toFixed(1) + '/10';
-
-        var recBox = byId('recoveryAlertBox');
-        if (model.highSoreness) {
-          recBox.innerHTML = '<strong>Recovery Auto-Adjustment Active:</strong> Your recent average soreness is <strong>' +
-            model.avgSoreness.toFixed(1) + '/10</strong> (' + model.latestSorenessArea + '). Week 1 base and threshold speeds have been moderated by 0.2–0.3 mph and prioritized with flat-heel elliptical recovery.';
-          recBox.classList.remove('hidden');
-        } else {
-          recBox.classList.add('hidden');
-        }
-
-        byId('kpiPeerPercentile').textContent = model.currentPeer.percentile + 'th';
-        byId('kpiPeerTierBadge').textContent = model.currentPeer.label;
-        byId('kpiPeerSummary').textContent = 'Faster than ~' + model.currentPeer.percentile + '% of 23-year-old female runners';
-        byId('peerStandingTag').textContent = 'Current: ' + model.currentPeer.percentile + 'th Percentile (' + model.currentPeer.label + ')';
-
-        byId('telemetrySpeedVdot').textContent = model.speedVdot !== null ? model.speedVdot.toFixed(1) : '—';
-        byId('telemetryThreshVdot').textContent = model.threshVdot !== null ? model.threshVdot.toFixed(1) : '—';
-        byId('telemetryBaseVdot').textContent = model.baseVdot !== null ? model.baseVdot.toFixed(1) : '—';
+        byId('telemetrySpeedVdot').textContent = engine.speedVdot !== null ? engine.speedVdot.toFixed(1) : '—';
+        byId('telemetryThreshVdot').textContent = engine.threshVdot !== null ? engine.threshVdot.toFixed(1) : '—';
+        byId('telemetryBaseVdot').textContent = engine.baseVdot !== null ? engine.baseVdot.toFixed(1) : '—';
 
         byId('adaptivePlanSubtitle').textContent =
-          'Auto-calibrated to close your VDOT gap over ' + state.goalWeeks + ' weeks • Expected natural arrival: ~' + model.expectedWeeks + ' weeks';
-        byId('legDaysSelect').value = String(state.legDays);
+          'Auto-calibrated to close your VDOT gap over ' + state.goalWeeks + ' weeks (' + (state.runsPerWeek || 4) + ' sessions/wk) • Adjusts automatically when soreness ≥ 6/10';
 
         renderRepsTable();
-        renderWorkoutHistory(model.sortedWorkouts);
-        renderWeeklyPlan(model);
-        drawChart(model);
-        saveLocal();
+        renderWorkoutHistory(engine);
+        renderWeeklyPlan(engine);
+        drawChart(engine);
+        if (state.activeMainTab === 'strength') {
+          renderStrengthTab();
+        }
+        applyCollapsedStates();
+        saveState();
       }
 
       function bindEvents() {
+        document.addEventListener('click', function (e) {
+          var btn = e.target;
+          while (btn && btn !== document.body && !btn.hasAttribute('data-collapse-target')) {
+            btn = btn.parentElement;
+          }
+          if (btn && btn.hasAttribute('data-collapse-target')) {
+            toggleSectionCollapse(btn.getAttribute('data-collapse-target'));
+          }
+        });
+
+        var masterCollapseBtn = byId('toggleCollapseAllBtn');
+        if (masterCollapseBtn) {
+          masterCollapseBtn.addEventListener('click', function () {
+            var btns = document.querySelectorAll('.collapse-toggle-btn');
+            var anyExpanded = false;
+            if (!state.collapsedSections) state.collapsedSections = {};
+            for (var i = 0; i < btns.length; i++) {
+              var tid = btns[i].getAttribute('data-collapse-target');
+              if (!state.collapsedSections[tid]) anyExpanded = true;
+            }
+            for (var j = 0; j < btns.length; j++) {
+              var id = btns[j].getAttribute('data-collapse-target');
+              state.collapsedSections[id] = anyExpanded;
+            }
+            applyCollapsedStates();
+            if (!anyExpanded && state.activeMainTab !== 'strength') {
+              drawChart(computeEngine());
+            }
+            saveState();
+          });
+        }
+
+        byId('tabBtnRunning').addEventListener('click', function () {
+          switchMainTab('running');
+        });
+        byId('tabBtnStrength').addEventListener('click', function () {
+          switchMainTab('strength');
+        });
+
         byId('goalMphInput').addEventListener('input', function () { syncGoalControls('mphInput'); renderAll(); });
         byId('goalMphSlider').addEventListener('input', function () { syncGoalControls('mphSlider'); renderAll(); });
         byId('goalMileMinInput').addEventListener('input', function () { syncGoalControls('mileTime'); renderAll(); });
@@ -2035,19 +2604,19 @@
           });
         }
 
-        byId('logRpeInput').addEventListener('input', function () {
-          byId('logRpeValLabel').textContent = this.value + '/10';
-        });
-        byId('logSorenessInput').addEventListener('input', function () {
-          byId('logSorenessValLabel').textContent = this.value + '/10';
-        });
-
         var logTabs = document.querySelectorAll('.log-type-tab');
         for (var t = 0; t < logTabs.length; t++) {
           logTabs[t].addEventListener('click', function () {
             setLogTab(this.getAttribute('data-log-type'));
           });
         }
+
+        byId('logRpeInput').addEventListener('input', function () {
+          byId('logRpeValLabel').textContent = this.value + '/10';
+        });
+        byId('logSorenessInput').addEventListener('input', function () {
+          byId('logSorenessValLabel').textContent = this.value + '/10';
+        });
 
         byId('repsTableBody').addEventListener('input', function (e) {
           var target = e.target;
@@ -2112,7 +2681,7 @@
             var aMph = tSec > 0 ? tMi / (tSec / 3600) : 9.0;
             entry.title = 'Speed & VO2 Max Intervals (' + repsCopy.length + ' Reps)';
             entry.reps = repsCopy;
-            entry.summary = repsCopy.length + ' reps • ' + tMi.toFixed(2) + ' mi in ' + formatTime(tSec) + ' (' + aMph.toFixed(2) + ' mph avg)';
+            entry.summary = repsCopy.length + ' reps • ' + tMi.toFixed(2) + ' mi @ ' + aMph.toFixed(2) + ' mph avg (' + mphToPaceStr(aMph) + '/mi)';
           } else if (state.activeLogTab === 'threshold') {
             var tReps = Math.max(1, parseInt(byId('threshRepsInput').value, 10) || 3);
             var tMin = Math.max(1, parseFloat(byId('threshMinInput').value) || 3);
@@ -2122,15 +2691,15 @@
             entry.reps = tReps;
             entry.minPerRep = tMin;
             entry.speedMph = tSpeed;
-            entry.summary = tReps + ' × ' + tMin + ' min @ ' + tSpeed.toFixed(1) + ' mph (' + tDist.toFixed(2) + ' mi • ' + mphToPaceStr(tSpeed) + '/mi)';
+            entry.summary = tReps + ' reps • ' + tDist.toFixed(2) + ' mi @ ' + tSpeed.toFixed(2) + ' mph avg (' + mphToPaceStr(tSpeed) + '/mi)';
           } else if (state.activeLogTab === 'base') {
             var bDist = Math.max(0.25, parseFloat(byId('baseDistInput').value) || 2.5);
             var bMin = Math.max(1, parseInt(byId('baseMinInput').value, 10) || 25);
             var bSec = Math.max(0, Math.min(59, parseInt(byId('baseSecInput').value, 10) || 0));
             var totalB = bMin * 60 + bSec;
             var bMph = bDist / (totalB / 3600);
-            var isMax = byId('baseMaxEffortCheck').checked || rpeVal >= 8;
-            entry.title = isMax ? 'Tempo / Hard Continuous Run' : 'Aerobic Zone 2 Base Run';
+            var isMax = byId('baseMaxEffortCheck').checked;
+            entry.title = isMax ? 'Hard Effort Run / Time Trial' : 'Continuous Aerobic Base Run';
             entry.dist = bDist;
             entry.totalSec = totalB;
             entry.isMaxEffort = isMax;
@@ -2157,8 +2726,6 @@
           } else {
             state.workouts.unshift(entry);
           }
-
-          byId('logNotesInput').value = '';
           renderAll();
         });
 
@@ -2174,14 +2741,20 @@
             startEditWorkout(target.getAttribute('data-edit-id'));
           } else if (target.hasAttribute('data-del-id')) {
             var delId = target.getAttribute('data-del-id');
-            var next = [];
-            for (var i = 0; i < state.workouts.length; i++) {
-              if (state.workouts[i].id !== delId) next.push(state.workouts[i]);
-            }
-            state.workouts = next;
+            state.workouts = state.workouts.filter(function (w) { return w.id !== delId; });
             if (state.editingWorkoutId === delId) cancelEditWorkout();
             renderAll();
           }
+        });
+
+        byId('runsPerWeekSelect').addEventListener('change', function () {
+          state.runsPerWeek = parseInt(this.value, 10) || 4;
+          renderAll();
+        });
+
+        byId('legDaysSelect').addEventListener('change', function () {
+          state.legDays = parseInt(this.value, 10) || 0;
+          renderAll();
         });
 
         byId('weekFilterBar').addEventListener('click', function (e) {
@@ -2191,11 +2764,101 @@
           renderAll();
         });
 
-        byId('legDaysSelect').addEventListener('change', function () {
-          state.legDays = parseInt(this.value, 10);
+        // Strength Tab Listeners
+        byId('liftDaysPerWeekSelect').addEventListener('change', function () {
+          state.liftDaysPerWeek = parseInt(this.value, 10) || 4;
+          autoDistributeLifts(state.liftDaysPerWeek);
           renderAll();
         });
 
+        byId('exercisesPerSessionSelect').addEventListener('change', function () {
+          state.exercisesPerSession = parseInt(this.value, 10) || 4;
+          renderStrengthTab();
+          saveState();
+        });
+
+        byId('strengthFocusSelect').addEventListener('change', function () {
+          state.strengthFocus = this.value || 'hypertrophy';
+          renderStrengthTab();
+          saveState();
+        });
+
+        byId('autoAlignLiftsBtn').addEventListener('click', function () {
+          autoDistributeLifts(state.liftDaysPerWeek || 4);
+          renderAll();
+        });
+
+        byId('weeklyCoordinatedGrid').addEventListener('change', function (e) {
+          var sel = e.target;
+          if (!sel || !sel.hasAttribute('data-day-lift-idx')) return;
+          var idx = parseInt(sel.getAttribute('data-day-lift-idx'), 10);
+          state.weeklyLiftSchedule[idx] = sel.value;
+          var activeDays = 0;
+          var legCount = 0;
+          for (var i = 0; i < state.weeklyLiftSchedule.length; i++) {
+            var v = state.weeklyLiftSchedule[i];
+            if (v !== 'rest') activeDays++;
+            if (v === 'legs' || v === 'posterior') legCount++;
+          }
+          if (activeDays >= 1 && activeDays <= 6) state.liftDaysPerWeek = activeDays;
+          state.legDays = Math.min(3, legCount);
+          renderAll();
+        });
+
+        byId('strengthSplitTabs').addEventListener('click', function (e) {
+          var btn = e.target;
+          if (!btn || !btn.hasAttribute('data-split-tab')) return;
+          state.activeStrengthSplit = btn.getAttribute('data-split-tab');
+          renderStrengthTab();
+          saveState();
+        });
+
+        byId('addCustomExerciseBtn').addEventListener('click', function () {
+          var nameInp = byId('newExerciseNameInput');
+          var altInp = byId('newExerciseAltInput');
+          var nameVal = (nameInp.value || '').trim();
+          if (!nameVal) return;
+          var split = state.strengthRoutines[state.activeStrengthSplit];
+          if (split) {
+            split.exercises.push({
+              id: 'ex-' + Date.now(),
+              name: nameVal,
+              score: 'doable',
+              alt: (altInp.value || '').trim()
+            });
+            nameInp.value = '';
+            altInp.value = '';
+            renderStrengthTab();
+            saveState();
+          }
+        });
+
+        byId('strengthExercisesContainer').addEventListener('click', function (e) {
+          var target = e.target;
+          if (!target) return;
+          var split = state.strengthRoutines[state.activeStrengthSplit];
+          if (!split) return;
+
+          if (target.hasAttribute('data-ex-score')) {
+            var exId = target.getAttribute('data-ex-id');
+            var sc = target.getAttribute('data-ex-score');
+            for (var i = 0; i < split.exercises.length; i++) {
+              if (split.exercises[i].id === exId) {
+                split.exercises[i].score = sc;
+                break;
+              }
+            }
+            renderStrengthTab();
+            saveState();
+          } else if (target.hasAttribute('data-del-ex-id')) {
+            var delId = target.getAttribute('data-del-ex-id');
+            split.exercises = split.exercises.filter(function (ex) { return ex.id !== delId; });
+            renderStrengthTab();
+            saveState();
+          }
+        });
+
+        // Theme Studio Listeners
         byId('toggleThemeDrawerBtn').addEventListener('click', function () {
           var drawer = byId('themeDrawer');
           if (drawer) drawer.classList.toggle('hidden');
@@ -2248,6 +2911,7 @@
           renderAll();
         });
 
+        // JSON Backup Listeners
         byId('exportJsonBtn').addEventListener('click', function () {
           byId('backupDrawer').classList.remove('hidden');
           byId('backupTitle').textContent = 'Export JSON Backup (Copy or Download .json File)';
@@ -2321,7 +2985,9 @@
         });
 
         window.addEventListener('resize', function () {
-          drawChart(computeEngine());
+          if (state.activeMainTab !== 'strength') {
+            drawChart(computeEngine());
+          }
         });
       }
 
@@ -2329,6 +2995,7 @@
         try {
           bindEvents();
           renderAll();
+          if (state.activeMainTab === 'strength') switchMainTab('strength');
         } catch (err) {
           var status = document.getElementById('saveStatusText');
           if (status) status.textContent = 'Notice: ' + (err && err.message ? err.message : 'Init check');
@@ -2341,7 +3008,8 @@
         init();
       }
       window.addEventListener('load', function () {
-        if (!byId('themeGrid').innerHTML) init();
+        var grid = byId('themeGrid');
+        if (grid && !grid.innerHTML) init();
       });
     })();
   </script>
